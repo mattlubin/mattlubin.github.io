@@ -148,6 +148,29 @@
             font-size: 13px; cursor: pointer;
         }
 
+        .eyebrow { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--biology); font-weight: 600; margin-bottom: 0.8rem; }
+        :root.dark .eyebrow { color: var(--biology-light); }
+        .intro h2, .math-section h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.5rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+        .try { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.92rem; line-height: 1.55; text-align: left;
+            background: rgba(45,122,94,0.10); border-left: 3px solid var(--biology); border-radius: 0 8px 8px 0; padding: 0.7rem 1rem; width: 100%; max-width: 500px; margin-top: 10px; }
+        .try b { color: var(--biology); } :root.dark .try b { color: var(--biology-light); }
+        .try ol { margin: 0.4rem 0 0 1.2rem; } .try li { margin-bottom: 0.25rem; }
+
+        .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; justify-content: center; margin-top: 8px; font-size: 0.78rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text-muted); max-width: 500px; }
+        .key span { display: inline-flex; align-items: center; gap: 0.35rem; }
+        .key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); }
+
+        .control-hint { font-size: 11.5px; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.4; text-align: left; width: 100%; margin-top: -4px; }
+
+        details.advanced { max-width: 500px; width: 100%; }
+        details.advanced summary { cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); padding: 0.5rem 0; list-style: none; }
+        details.advanced summary::before { content: '\25B8 '; } details.advanced[open] summary::before { content: '\25BE '; }
+        details.advanced .graph-container { margin-top: 0.5rem; }
+
+        .more { max-width: 700px; margin: 0 auto; padding: 0 2rem; font-size: 0.9rem; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .more a { color: var(--biology); text-decoration: none; } :root.dark .more a { color: var(--biology-light); }
+
         @media (max-width: 768px) {
             .page-title { font-size: 2rem; }
             .intro { font-size: 1rem; }
@@ -173,7 +196,8 @@
         </div>
 
         <div class="intro">
-            <p>Enzymes are nature's catalysts, accelerating reactions by factors of 10<sup>5</sup> to 10<sup>17</sup>. In 1913, Leonor Michaelis and Maud Menten proposed that an enzyme (E) reversibly binds its substrate (S) to form an ES complex, which then breaks down to yield product (P) and free enzyme. Briggs and Haldane (1925) placed this on a firmer kinetic footing using the steady-state assumption.</p>
+            <p>Enzymes are nature's catalysts, accelerating reactions by factors of 10<sup>5</sup> to 10<sup>17</sup>. An enzyme grabs a molecule (its substrate), turns it into something else (the product), lets go, and grabs the next one. In 1913, Leonor Michaelis and Maud Menten proposed that an enzyme (E) reversibly binds its substrate (S) to form an ES complex, which then breaks down to yield product (P) and free enzyme. Briggs and Haldane (1925) placed this on a firmer kinetic footing using the steady-state assumption.</p>
+            <p>The main idea is easy enough to see without any math. An enzyme can only work on one substrate molecule at a time, and each one takes a while. So if there's very little substrate around, most of the enzymes sit idle, and adding more substrate speeds things up. If there's a ton of substrate, every enzyme is already busy, and adding more doesn't do anything. The enzymes are "saturated." Cashiers at a supermarket work the same way.</p>
             <p>Below, watch enzyme molecules bind substrates (blue) and release products (orange). Adjust substrate concentration, V<sub>max</sub>, and K<sub>m</sub> to see how initial velocity V<sub>0</sub> follows the hyperbolic Michaelis-Menten curve&mdash;and how inhibitors shift it.</p>
         </div>
 
@@ -184,7 +208,23 @@
                     <div id="simCanvasContainer">
                         <canvas id="simCanvas"></canvas>
                     </div>
-                    <div class="instructions">12 enzyme molecules (E, green) &middot; blue dots = substrate S (count &prop; [S]) &middot; orange = product P &middot; fraction bound &asymp; [S]/(K<sub>m</sub>+[S])</div>
+                    <div class="key">
+                        <span><i style="background:#5aaa80"></i>Enzyme, idle (E)</span>
+                        <span><i style="background:#2d7a5e"></i>Enzyme, working (ES)</span>
+                        <span><i style="background:#4488cc"></i>Substrate</span>
+                        <span><i style="background:#e69632"></i>Product</span>
+                        <span><i style="background:#cc4444"></i>Jammed by inhibitor</span>
+                    </div>
+                    <div class="instructions">Number of blue dots is proportional to [S]. Click the chamber to reset the product count.</div>
+                    <div class="try">
+                        <b>Some things to try:</b>
+                        <ol>
+                            <li>Drag [S] all the way down. Most of the enzymes are idle, and the red dot on the graph is on the steep part of the curve.</li>
+                            <li>Drag [S] all the way up. Now almost every enzyme is busy and the red dot is on the flat part. More substrate doesn't help anymore.</li>
+                            <li>Set [S] equal to K<sub>m</sub>. About half the enzymes should be busy at any given moment.</li>
+                            <li>Pick "Competitive" from the inhibitor menu, then turn [S] back up. Enough substrate can out-compete the inhibitor.</li>
+                        </ol>
+                    </div>
                 </div>
 
                 <div class="controls-section">
@@ -201,6 +241,7 @@
                             </div>
                             <span>Substrate Concentration [S]</span>
                         </div>
+                        <p class="control-hint">How much substrate is around. This is the main slider.</p>
                         <div class="slider-container">
                             <input type="range" min="1" max="200" value="30" class="slider" id="substrateSlider">
                             <div class="slider-labels">
@@ -221,6 +262,7 @@
                             </div>
                             <span>V<sub>max</sub> (Maximum Velocity)</span>
                         </div>
+                        <p class="control-hint">The reaction rate when every enzyme is busy.</p>
                         <div class="slider-container">
                             <input type="range" min="10" max="200" value="100" class="slider" id="vmaxSlider">
                             <div class="slider-labels">
@@ -241,6 +283,7 @@
                             </div>
                             <span>K<sub>m</sub> (Michaelis Constant)</span>
                         </div>
+                        <p class="control-hint">The substrate concentration at which half the enzymes are busy. Low K<sub>m</sub> = the enzyme binds substrate easily.</p>
                         <div class="slider-container">
                             <input type="range" min="1" max="150" value="25" class="slider" id="kmSlider">
                             <div class="slider-labels">
@@ -264,6 +307,7 @@
                             </div>
                             <span>Inhibitor Type</span>
                         </div>
+                        <p class="control-hint">A molecule that gets in the enzyme's way. A lot of drugs (aspirin, statins, penicillin) are enzyme inhibitors.</p>
                         <select class="inhibition-select" id="inhibitionType">
                             <option value="none">No Inhibitor</option>
                             <option value="competitive">Competitive (binds active site)</option>
@@ -292,13 +336,16 @@
                         </div>
                     </div>
 
-                    <!-- Lineweaver-Burk Plot -->
-                    <div class="graph-container">
-                        <div class="graph-title">
-                            <span>1/V<sub>0</sub> vs 1/[S] &mdash; Lineweaver-Burk Plot</span>
+                    <!-- Lineweaver-Burk Plot (advanced) -->
+                    <details class="advanced">
+                        <summary>Lineweaver-Burk plot (optional, for the biochem students)</summary>
+                        <div class="graph-container">
+                            <div class="graph-title">
+                                <span>1/V<sub>0</sub> vs 1/[S] &mdash; Lineweaver-Burk Plot</span>
+                            </div>
+                            <canvas id="lbGraph" class="graph-canvas"></canvas>
                         </div>
-                        <canvas id="lbGraph" class="graph-canvas"></canvas>
-                    </div>
+                    </details>
 
                     <!-- Reaction State Table -->
                     <div class="graph-container">
@@ -373,8 +420,10 @@
                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">V<sub>max</sub> = k<sub>cat</sub> [E<sub>t</sub>] &nbsp;&nbsp;&middot;&nbsp;&nbsp; K<sub>m</sub> = (k<sub>-1</sub> + k<sub>cat</sub>) / k<sub>1</sub></div>
             </div>
 
+            <p>In plain terms: V<sub>max</sub> is how fast things go when every enzyme is busy, and K<sub>m</sub> is how much substrate it takes to keep half of them busy.</p>
+
             <h2>The V<sub>0</sub> vs [S] curve</h2>
-            <p>The upper graph plots V<sub>0</sub> against [S]; the <strong>red dot</strong> is your current slider position. At low [S] (few blue dots, most enzymes labeled E) the dot sits on the nearly-linear rising portion: [S] &lt;&lt; K<sub>m</sub>, so K<sub>m</sub> + [S] &asymp; K<sub>m</sub> and</p>
+            <p>The graph plots V<sub>0</sub> against [S]; the <strong>red dot</strong> is your current slider position. At low [S] (few blue dots, most enzymes labeled E) the dot sits on the nearly-linear rising portion: [S] &lt;&lt; K<sub>m</sub>, so K<sub>m</sub> + [S] &asymp; K<sub>m</sub> and</p>
 
             <div class="math-box">
                 <div class="equation">V<sub>0</sub> &asymp; (V<sub>max</sub> / K<sub>m</sub>) [S]</div>
@@ -390,33 +439,34 @@
 
             <p>Note that K<sub>m</sub> equals the true equilibrium dissociation constant K<sub>d</sub> = k<sub>-1</sub>/k<sub>1</sub> only in the rapid-equilibrium limit (k<sub>cat</sub> &lt;&lt; k<sub>-1</sub>); in general K<sub>m</sub> reflects both binding affinity and the catalytic rate.</p>
 
+            <h2>Enzyme inhibition</h2>
+            <p>Select an inhibitor type in the controls and raise [I]. Watch what changes in the chamber and on the curve. The ghost curve (dashed) shows the uninhibited baseline for comparison.</p>
+
+            <div class="math-box">
+                <div class="equation"><strong>Competitive:</strong> &nbsp; V<sub>0</sub> = V<sub>max</sub>[S] / (&alpha;K<sub>m</sub> + [S])</div>
+                <div class="equation"><strong>Uncompetitive:</strong> &nbsp; V<sub>0</sub> = V<sub>max</sub>[S] / (K<sub>m</sub> + &alpha;&prime;[S])</div>
+                <div class="equation"><strong>Mixed:</strong> &nbsp; V<sub>0</sub> = V<sub>max</sub>[S] / (&alpha;K<sub>m</sub> + &alpha;&prime;[S])</div>
+                <div class="label">&alpha; = 1 + [I]/K<sub>I</sub> (affects free E) &nbsp;&middot;&nbsp; &alpha;&prime; = 1 + [I]/K&prime;<sub>I</sub> (affects ES). Here K<sub>I</sub> = 30 &mu;M, and K&prime;<sub>I</sub> = 30 &mu;M for uncompetitive or 90 &mu;M for mixed.</div>
+            </div>
+
+            <p><strong>Competitive inhibition</strong> (select it and watch the chamber): some free enzymes turn red and are labeled <em>EI</em>&mdash;the inhibitor has entered the active site and physically blocked substrate from binding. Free E can be either EI or available; bound ES enzymes are unaffected. On the curve the plateau (V<sub>max</sub>) is unchanged but the curve is shifted right: apparent K<sub>m</sub> = &alpha;K<sub>m</sub>. High [S] can always outcompete the inhibitor, so the dashed K<sub>m</sub> marker moves right while the V<sub>max</sub> dashed line stays put.</p>
+
+            <p><strong>Uncompetitive inhibition</strong>: the inhibitor cannot bind free enzyme at all&mdash;it binds only to the ES complex at a site remote from the active site, forming ESI. In the chamber, free enzymes (E) remain green; it is the bound ES complexes that sometimes turn red (ESI) and stall. Because ESI pulls the E+S &rightleftharpoons; ES equilibrium toward ES, the enzyme actually <em>appears</em> to bind substrate more tightly: apparent K<sub>m</sub> = K<sub>m</sub>/&alpha;&prime; decreases. Apparent V<sub>max</sub> = V<sub>max</sub>/&alpha;&prime; also decreases because a fraction of ES is stuck as ESI. Adding more substrate makes this worse, not better.</p>
+
+            <p><strong>Mixed inhibition</strong>: the inhibitor can bind either free E (forming EI, labeled red in the chamber) or ES (forming ESI, also red). Both &alpha; and &alpha;&prime; are &gt; 1, so both apparent K<sub>m</sub> and apparent V<sub>max</sub> change. When &alpha; = &alpha;&prime; (equal affinity for E and ES) this reduces to <strong>noncompetitive inhibition</strong>: K<sub>m</sub> is unchanged but V<sub>max</sub> decreases.</p>
+
             <h2>The Lineweaver-Burk plot</h2>
-            <p>The lower graph is a <strong>double-reciprocal (Lineweaver-Burk) plot</strong>: 1/V<sub>0</sub> on the y-axis, 1/[S] on the x-axis. Taking the reciprocal of the Michaelis-Menten equation rearranges it into a linear form:</p>
+            <p>The collapsed graph above is a <strong>double-reciprocal (Lineweaver-Burk) plot</strong>: 1/V<sub>0</sub> on the y-axis, 1/[S] on the x-axis. Taking the reciprocal of the Michaelis-Menten equation rearranges it into a linear form:</p>
 
             <div class="math-box">
                 <div class="equation">1/V<sub>0</sub> = (K<sub>m</sub>/V<sub>max</sub>)(1/[S]) + 1/V<sub>max</sub></div>
                 <div class="label">Slope = K<sub>m</sub>/V<sub>max</sub> &nbsp;&middot;&nbsp; y-intercept = 1/V<sub>max</sub> &nbsp;&middot;&nbsp; x-intercept = &minus;1/K<sub>m</sub></div>
             </div>
 
-            <p>The <strong>red dot</strong> in the Lineweaver-Burk plot is the same operating point (1/[S], 1/V<sub>0</sub>) as on the MM curve above&mdash;move the [S] slider and watch both dots move simultaneously. The red markers on the axes label the intercepts. This linearization was historically essential for extracting K<sub>m</sub> and V<sub>max</sub> from experimental data before nonlinear curve fitting was routine; today it is mainly useful for visually diagnosing inhibition type (see below).</p>
-
-            <h2>Enzyme inhibition</h2>
-            <p>Select an inhibitor type in the controls and raise [I]. Watch what changes in the chamber, the MM curve, and the Lineweaver-Burk plot. The ghost curve (dashed) shows the uninhibited baseline for comparison.</p>
-
-            <div class="math-box">
-                <div class="equation"><strong>Competitive:</strong> &nbsp; V<sub>0</sub> = V<sub>max</sub>[S] / (&alpha;K<sub>m</sub> + [S])</div>
-                <div class="equation"><strong>Uncompetitive:</strong> &nbsp; V<sub>0</sub> = V<sub>max</sub>[S] / (K<sub>m</sub> + &alpha;&prime;[S])</div>
-                <div class="equation"><strong>Mixed:</strong> &nbsp; V<sub>0</sub> = V<sub>max</sub>[S] / (&alpha;K<sub>m</sub> + &alpha;&prime;[S])</div>
-                <div class="label">&alpha; = 1 + [I]/K<sub>I</sub> (affects free E) &nbsp;&middot;&nbsp; &alpha;&prime; = 1 + [I]/K&prime;<sub>I</sub> (affects ES). Here K<sub>I</sub> = K&prime;<sub>I</sub> = 30 &mu;M.</div>
-            </div>
-
-            <p><strong>Competitive inhibition</strong> (select it and watch the chamber): some free enzymes turn red and are labeled <em>EI</em>&mdash;the inhibitor has entered the active site and physically blocked substrate from binding. Free E can be either EI or available; bound ES enzymes are unaffected. On the MM curve the plateau (V<sub>max</sub>) is unchanged but the curve is shifted right: apparent K<sub>m</sub> = &alpha;K<sub>m</sub>. High [S] can always outcompete the inhibitor, so the dashed K<sub>m</sub> marker moves right while the V<sub>max</sub> dashed line stays put. On the Lineweaver-Burk plot the lines fan out from the same y-intercept (1/V<sub>max</sub> unchanged) with steeper slopes (&alpha;K<sub>m</sub>/V<sub>max</sub>).</p>
-
-            <p><strong>Uncompetitive inhibition</strong>: the inhibitor cannot bind free enzyme at all&mdash;it binds only to the ES complex at a site remote from the active site, forming ESI. In the chamber, free enzymes (E) remain green; it is the bound ES complexes that sometimes turn red (ESI) and stall. Because ESI pulls the E+S &rightleftharpoons; ES equilibrium toward ES, the enzyme actually <em>appears</em> to bind substrate more tightly: apparent K<sub>m</sub> = K<sub>m</sub>/&alpha;&prime; decreases. Apparent V<sub>max</sub> = V<sub>max</sub>/&alpha;&prime; also decreases because a fraction of ES is stuck as ESI. On the Lineweaver-Burk plot both intercepts shift by the same factor &alpha;&prime;, giving <strong>parallel lines</strong>&mdash;the diagnostic signature of uncompetitive inhibition.</p>
-
-            <p><strong>Mixed inhibition</strong>: the inhibitor can bind either free E (forming EI, labeled red in the chamber) or ES (forming ESI, also red). Both &alpha; and &alpha;&prime; are &gt; 1, so both apparent K<sub>m</sub> and apparent V<sub>max</sub> change. When &alpha; = &alpha;&prime; (equal affinity for E and ES) this reduces to <strong>noncompetitive inhibition</strong>: K<sub>m</sub> is unchanged but V<sub>max</sub> decreases; on the Lineweaver-Burk plot the lines intersect on the x-axis.</p>
+            <p>The <strong>red dot</strong> in the Lineweaver-Burk plot is the same operating point (1/[S], 1/V<sub>0</sub>) as on the MM curve above&mdash;move the [S] slider and watch both dots move simultaneously. The red markers on the axes label the intercepts. This linearization was historically essential for extracting K<sub>m</sub> and V<sub>max</sub> from experimental data before nonlinear curve fitting was routine; today it is mainly useful for visually diagnosing inhibition type: competitive inhibitors fan out from the same y-intercept, uncompetitive inhibitors give parallel lines, and mixed inhibitors do a bit of both.</p>
         </div>
 
+        <div class="more">Other models: <a href="/models-chemotaxis.html">Chemotaxis</a> &middot; <a href="/models-thermo.html">How a Molecule Decides</a> &middot; <a href="/models-a-helix-game.html">Alpha Helix Architect</a></div>
         <div class="credit">
             Based on Chapter 6 of <a href="https://www.macmillanlearning.com/college/us/product/Lehninger-Principles-of-Biochemistry/p/1319228003">Lehninger's Principles of Biochemistry</a> by Nelson and Cox.
         </div>
@@ -431,7 +481,7 @@
         const simContainer = document.getElementById('simCanvasContainer');
         const simCanvas = document.getElementById('simCanvas');
         const simCtx = simCanvas.getContext('2d');
-        const simWidth = Math.min(500, window.innerWidth - 40);
+        const simWidth = Math.max(260, Math.min(500, window.innerWidth - 40));
         const simHeight = simWidth;
         const scale = window.devicePixelRatio;
 
@@ -448,7 +498,8 @@
         let km = 25;
         let inhibitionType = 'none';
         let inhibitorConc = 30;
-        const KI = 30; // inhibition constant
+        const KI = 30; // inhibition constant for free E (and for ES, when uncompetitive)
+        const KI_ES_MIXED = 90; // mixed inhibitor: weaker binding to ES, so alpha != alpha'
 
         // Entities
         const NUM_ENZYMES = 12;
@@ -472,8 +523,6 @@
                     vx: randomBetween(-0.3, 0.3),
                     vy: randomBetween(-0.3, 0.3),
                     state: 'free',
-                    boundSubstrate: null,
-                    catalyzeTimer: 0,
                     radius: 18,
                     inhibited: false,
                     inhibitedType: null   // 'EI' (competitive/mixed) or 'ESI' (uncompetitive/mixed)
@@ -483,15 +532,14 @@
 
         const initSubstrates = () => {
             substrates = [];
-            const numSub = Math.floor(substrate_conc * 0.6);
+            const numSub = Math.max(1, Math.round(substrate_conc * 0.6));
             for (let i = 0; i < numSub; i++) {
                 substrates.push({
                     x: randomBetween(10, simWidth - 10),
                     y: randomBetween(10, simHeight - 10),
                     vx: randomBetween(-2, 2),
                     vy: randomBetween(-2, 2),
-                    radius: 5,
-                    bound: false
+                    radius: 5
                 });
             }
         };
@@ -515,9 +563,8 @@
         };
 
         const getAlphaPrime = () => {
-            if (inhibitionType === 'uncompetitive' || inhibitionType === 'mixed') {
-                return 1 + inhibitorConc / KI;
-            }
+            if (inhibitionType === 'uncompetitive') return 1 + inhibitorConc / KI;
+            if (inhibitionType === 'mixed') return 1 + inhibitorConc / KI_ES_MIXED;
             return 1;
         };
 
@@ -539,17 +586,97 @@
         };
 
         // ========== SIMULATION PHYSICS ==========
-        const bindingRadius = 22;
-        const catalyzeTime = 60; // frames to convert S -> P
+        // Each enzyme is a small stochastic machine with real rate constants (per second):
+        //   E + S <-> ES -> E + P,   E + I <-> EI,   ES + I <-> ESI
+        // k1 is set from Km = (k-1 + kcat) / k1, so the average fraction of enzyme in each state,
+        // and the rate that product appears, follow the same equations as the graphs.
+        const KCAT_PER_VMAX = 0.008;   // Vmax = 100 -> each busy enzyme makes 0.8 products/s
+        const KOFF_OVER_KCAT = 0.3;    // k-1 relative to kcat
+        const K_INH_OFF = 0.7;         // inhibitor falls off, per second
+        const dotTarget = () => Math.max(1, Math.round(substrate_conc * 0.6));
 
+        const newSubstrate = (x, y) => ({
+            x: x === undefined ? randomBetween(10, simWidth - 10) : x,
+            y: y === undefined ? randomBetween(10, simHeight - 10) : y,
+            vx: randomBetween(-2, 2),
+            vy: randomBetween(-2, 2),
+            radius: 5
+        });
+
+        // [S] is held constant: the dots are a sample of a big reservoir
+        const balanceSubstrates = () => {
+            const target = dotTarget();
+            while (substrates.length < target) substrates.push(newSubstrate());
+            if (substrates.length > target) substrates.splice(0, substrates.length - target);
+        };
+
+        const bindSubstrate = (e) => {
+            // the nearest dot goes into the active site
+            let best = -1, bestDist = Infinity;
+            substrates.forEach((s, i) => {
+                const d = Math.hypot(e.x - s.x, e.y - s.y);
+                if (d < bestDist) { bestDist = d; best = i; }
+            });
+            if (best >= 0) substrates.splice(best, 1);
+            e.state = 'bound';
+        };
+
+        const setInhibited = (e, type) => { e.inhibited = !!type; e.inhibitedType = type; };
+
+        const stepEnzyme = (e, dt) => {
+            const kcat = KCAT_PER_VMAX * vmax;
+            const koff = KOFF_OVER_KCAT * kcat;
+            const kbind = (kcat + koff) * substrate_conc / km;
+            const kInhE = K_INH_OFF * (getAlpha() - 1);        // 0 unless the inhibitor binds free E
+            const kInhES = K_INH_OFF * (getAlphaPrime() - 1);  // 0 unless the inhibitor binds ES
+
+            let moves;
+            if (e.inhibited) {
+                moves = [[K_INH_OFF, () => setInhibited(e, null)]];
+            } else if (e.state === 'free') {
+                moves = [[kbind, () => bindSubstrate(e)], [kInhE, () => setInhibited(e, 'EI')]];
+            } else {
+                moves = [
+                    [kcat, () => {                                  // ES -> E + P
+                        products.push({
+                            x: e.x + randomBetween(-10, 10),
+                            y: e.y + randomBetween(-10, 10),
+                            vx: randomBetween(-1.5, 1.5),
+                            vy: randomBetween(-1.5, 1.5),
+                            radius: 4,
+                            life: 300
+                        });
+                        productCount++;
+                        e.state = 'free';
+                    }],
+                    [koff, () => {                                  // ES -> E + S
+                        substrates.push(newSubstrate(e.x, e.y));
+                        e.state = 'free';
+                    }],
+                    [kInhES, () => setInhibited(e, 'ESI')]
+                ];
+            }
+            const total = moves.reduce((sum, m) => sum + m[0], 0);
+            if (Math.random() >= 1 - Math.exp(-total * dt)) return;
+            let pick = Math.random() * total;
+            for (const [rate, go] of moves) {
+                if (pick < rate) { go(); return; }
+                pick -= rate;
+            }
+        };
+
+        // running average of the bound fraction, so twelve jumpy enzymes can be compared with the theory
+        let avgBound = 0, avgWeight = 0;
+        const AVG_SECONDS = 20;
+        const resetAverage = () => { avgBound = 0; avgWeight = 0; };
+
+        let lastStep = 0;
         const updateSimulation = (timestamp) => {
-            // Calculate binding/unbinding probabilities from MM kinetics
-            const v0 = calcV0(substrate_conc);
-            const saturation = v0 / vmax;
+            const dt = Math.min(0.05, Math.max(0, (timestamp - lastStep) / 1000));
+            lastStep = timestamp;
 
             // Move substrates
             substrates.forEach(s => {
-                if (s.bound) return;
                 s.x += s.vx;
                 s.y += s.vy;
 
@@ -574,56 +701,8 @@
             });
             products = products.filter(p => p.life > 0);
 
-            // Move enzymes slowly
+            // Move enzymes slowly, and let each one react
             enzymes.forEach(e => {
-                if (e.state === 'bound') {
-                    e.catalyzeTimer++;
-                    const speed = 1 + (vmax / 50);
-
-                    if (e.inhibited && e.inhibitedType === 'ESI') {
-                        // ESI complex (uncompetitive/mixed): inhibitor at allosteric site blocks catalysis.
-                        // Substrate still occupies active site. Inhibitor dissociates after a delay.
-                        if (e.catalyzeTimer > catalyzeTime * 2 / speed) {
-                            e.inhibited = false;
-                            e.inhibitedType = null;
-                            e.catalyzeTimer = 0;
-                        }
-                        return;
-                    }
-
-                    if (e.catalyzeTimer > catalyzeTime / speed) {
-                        // ES → E + P: release product
-                        if (e.boundSubstrate !== null) {
-                            const s = e.boundSubstrate;
-                            products.push({
-                                x: e.x + randomBetween(-10, 10),
-                                y: e.y + randomBetween(-10, 10),
-                                vx: randomBetween(-1.5, 1.5),
-                                vy: randomBetween(-1.5, 1.5),
-                                radius: 4,
-                                life: 300
-                            });
-                            const idx = substrates.indexOf(s);
-                            if (idx >= 0) substrates.splice(idx, 1);
-                            productCount++;
-                        }
-                        e.state = 'free';
-                        e.boundSubstrate = null;
-                        e.catalyzeTimer = 0;
-
-                        // Replenish substrate to maintain [S]
-                        substrates.push({
-                            x: randomBetween(10, simWidth - 10),
-                            y: randomBetween(10, simHeight - 10),
-                            vx: randomBetween(-2, 2),
-                            vy: randomBetween(-2, 2),
-                            radius: 5,
-                            bound: false
-                        });
-                    }
-                    return;
-                }
-
                 e.x += e.vx;
                 e.y += e.vy;
                 if (e.x < e.radius || e.x > simWidth - e.radius) { e.vx *= -1; }
@@ -634,86 +713,15 @@
                 e.vy += randomBetween(-0.05, 0.05);
                 e.vx *= 0.98;
                 e.vy *= 0.98;
+
+                if (inhibitionType === 'none' && e.inhibited) setInhibited(e, null);
+                stepEnzyme(e, dt);
             });
+            balanceSubstrates();
 
-            // Binding: use Glauber-style dynamics
-            // Probability of binding should reflect the equilibrium: fraction bound = [S]/(Km + [S])
-            const alpha = getAlpha();
-            const alphaPrime = getAlphaPrime();
-            const effectiveKm = alpha * km;
-            const pBind = substrate_conc / (effectiveKm + substrate_conc);
-            const flipRate = 0.04;
-
-            enzymes.forEach((e, ei) => {
-                if (Math.random() > flipRate) return;
-
-                if (e.state === 'free' && e.inhibitedType !== 'EI') {
-                    // EI complex (competitive/mixed) prevents substrate from entering active site
-                    if (Math.random() < pBind) {
-                        // Find nearest free substrate
-                        let closest = null;
-                        let closestDist = Infinity;
-                        substrates.forEach(s => {
-                            if (s.bound) return;
-                            const dx = e.x - s.x;
-                            const dy = e.y - s.y;
-                            const d = Math.sqrt(dx*dx + dy*dy);
-                            if (d < closestDist) { closestDist = d; closest = s; }
-                        });
-                        if (closest) {
-                            e.state = 'bound';
-                            e.boundSubstrate = closest;
-                            closest.bound = true;
-                            closest.x = e.x;
-                            closest.y = e.y;
-                            e.catalyzeTimer = 0;
-                        }
-                    }
-                } else if (e.state === 'bound') {
-                    // Chance to unbind (reverse reaction, k-1)
-                    const pUnbind = effectiveKm / (effectiveKm + substrate_conc) * 0.3;
-                    if (Math.random() < pUnbind) {
-                        if (e.boundSubstrate) {
-                            e.boundSubstrate.bound = false;
-                            e.boundSubstrate.vx = randomBetween(-2, 2);
-                            e.boundSubstrate.vy = randomBetween(-2, 2);
-                        }
-                        e.state = 'free';
-                        e.boundSubstrate = null;
-                        e.catalyzeTimer = 0;
-                    }
-                }
-            });
-
-            // Inhibition: type-specific binding to correct enzyme form
-            // Competitive/mixed: inhibitor binds free E → EI (blocks substrate binding)
-            // Uncompetitive/mixed: inhibitor binds ES complex → ESI (blocks catalysis)
-            if (inhibitionType !== 'none') {
-                const pInhibit = inhibitorConc / (KI + inhibitorConc);
-                enzymes.forEach(e => {
-                    if (!e.inhibited) {
-                        if ((inhibitionType === 'competitive' || inhibitionType === 'mixed') && e.state === 'free') {
-                            if (Math.random() < 0.015 && Math.random() < pInhibit) {
-                                e.inhibited = true;
-                                e.inhibitedType = 'EI';
-                            }
-                        }
-                        if ((inhibitionType === 'uncompetitive' || inhibitionType === 'mixed') && e.state === 'bound' && e.inhibitedType !== 'ESI') {
-                            if (Math.random() < 0.015 && Math.random() < pInhibit) {
-                                e.inhibited = true;
-                                e.inhibitedType = 'ESI';
-                            }
-                        }
-                    }
-                    // EI inhibitor dissociates from free enzyme
-                    if (e.inhibited && e.inhibitedType === 'EI' && Math.random() < 0.008) {
-                        e.inhibited = false;
-                        e.inhibitedType = null;
-                    }
-                });
-            } else {
-                enzymes.forEach(e => { e.inhibited = false; e.inhibitedType = null; });
-            }
+            const boundNow = enzymes.filter(e => e.state === 'bound').length / NUM_ENZYMES;
+            avgWeight = Math.min(AVG_SECONDS, avgWeight + dt);
+            if (avgWeight > 0) avgBound += (boundNow - avgBound) * dt / avgWeight;
 
             // Track product rate
             if (timestamp - lastProductCheck > 500) {
@@ -759,7 +767,6 @@
 
             // Draw substrates (blue)
             substrates.forEach(s => {
-                if (s.bound) return;
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
                 ctx.fillStyle = '#4488cc';
@@ -833,8 +840,7 @@
             });
 
             // Stats overlay
-            const boundCount = enzymes.filter(e => e.state === 'bound' || e.inhibitedType === 'ESI').length;
-            const freeSubstrates = substrates.filter(s => !s.bound).length;
+            const boundCount = enzymes.filter(e => e.state === 'bound').length;
             const fracBound = (boundCount / NUM_ENZYMES).toFixed(2);
             const fracTheory = (substrate_conc / (calcAppKm() + substrate_conc)).toFixed(2);
             ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.85)';
@@ -845,8 +851,8 @@
             ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'alphabetic';
-            ctx.fillText(`ES: ${boundCount}  Free E: ${NUM_ENZYMES - boundCount}  |  frac. bound: ${fracBound} (theory [S]/(Km+[S]): ${fracTheory})`, 18, simHeight - 30);
-            ctx.fillText(`[S] = ${substrate_conc} mM  →  ${freeSubstrates + boundCount} substrate dots shown  |  Products released: ${productCount}`, 18, simHeight - 14);
+            ctx.fillText(`Bound (ES): ${boundCount} of ${NUM_ENZYMES}  |  fraction: ${fracBound} now, ${avgBound.toFixed(2)} average, ${fracTheory} theory`, 18, simHeight - 30);
+            ctx.fillText(`[S] = ${substrate_conc} mM (${substrates.length} dots)  |  Products released: ${productCount}`, 18, simHeight - 14);
         };
 
         // ========== GRAPH: Michaelis-Menten Curve ==========
@@ -861,6 +867,7 @@
         mmCanvas.height = Math.floor(mmHeight * scale);
         mmCtx.scale(scale, scale);
 
+        const MM_YMAX = 240; // fixed axis, so the curve itself moves when Vmax or an inhibitor changes
         const drawMMGraph = () => {
             const padding = { left: 45, right: 20, top: 20, bottom: 35 };
             const gw = mmWidth - padding.left - padding.right;
@@ -888,7 +895,7 @@
                 mmCtx.lineTo(mmWidth - padding.right, y);
                 mmCtx.stroke();
 
-                const val = ((4 - i) / 4 * calcAppVmax() * 1.2).toFixed(0);
+                const val = ((4 - i) / 4 * MM_YMAX).toFixed(0);
                 mmCtx.fillStyle = isDark() ? '#9a9288' : '#718096';
                 mmCtx.font = '9px sans-serif';
                 mmCtx.textAlign = 'right';
@@ -917,7 +924,7 @@
             mmCtx.fillText('V₀ (μM/min)', 0, 0);
             mmCtx.restore();
 
-            const yMax = calcAppVmax() * 1.2 || vmax * 1.2;
+            const yMax = MM_YMAX;
 
             // Vmax line (dashed)
             const appVmax = calcAppVmax();
@@ -1184,46 +1191,26 @@
         // ========== EVENT LISTENERS ==========
         document.getElementById('substrateSlider').addEventListener('input', e => {
             substrate_conc = parseInt(e.target.value);
-            // Re-init substrates to match
-            const currentFree = substrates.filter(s => !s.bound).length;
-            const target = Math.floor(substrate_conc * 0.6);
-            const boundSubs = substrates.filter(s => s.bound);
-            const freeSubs = substrates.filter(s => !s.bound);
-
-            if (target > freeSubs.length) {
-                for (let i = 0; i < target - freeSubs.length; i++) {
-                    substrates.push({
-                        x: randomBetween(10, simWidth - 10),
-                        y: randomBetween(10, simHeight - 10),
-                        vx: randomBetween(-2, 2),
-                        vy: randomBetween(-2, 2),
-                        radius: 5,
-                        bound: false
-                    });
-                }
-            } else if (target < freeSubs.length) {
-                let toRemove = freeSubs.length - target;
-                substrates = substrates.filter(s => {
-                    if (s.bound) return true;
-                    if (toRemove > 0) { toRemove--; return false; }
-                    return true;
-                });
-            }
+            balanceSubstrates();
+            resetAverage();
             updateUI();
         });
 
         document.getElementById('vmaxSlider').addEventListener('input', e => {
             vmax = parseInt(e.target.value);
+            resetAverage();
             updateUI();
         });
 
         document.getElementById('kmSlider').addEventListener('input', e => {
             km = parseInt(e.target.value);
+            resetAverage();
             updateUI();
         });
 
         document.getElementById('inhibitionType').addEventListener('change', e => {
             inhibitionType = e.target.value;
+            resetAverage();
             const group = document.getElementById('inhibitorSliderGroup');
             group.style.display = inhibitionType === 'none' ? 'none' : 'flex';
             updateUI();
@@ -1231,6 +1218,7 @@
 
         document.getElementById('inhibitorSlider').addEventListener('input', e => {
             inhibitorConc = parseInt(e.target.value);
+            resetAverage();
             updateUI();
         });
 

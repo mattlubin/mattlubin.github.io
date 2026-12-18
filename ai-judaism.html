@@ -121,14 +121,19 @@
     .content p {
       margin-bottom: 1.5rem;
       font-size: 1.05rem;
+      line-height: 1.8;
     }
 
     /* Link cards */
     .link-list {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      margin-top: 1.5rem;
+      gap: 1.25rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+
+    .link-list:last-child {
+      margin-bottom: 0;
     }
 
     .link-card {
@@ -170,6 +175,80 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
+    .quest-card {
+      position: relative;
+      overflow: hidden;
+      padding: 1.5rem;
+      border: 3px solid #66512c;
+      border-radius: 6px;
+      background: #fff3cf;
+      color: #342c20;
+      box-shadow: 5px 5px 0 #66512c;
+    }
+
+    .quest-card:hover {
+      border-color: #66512c;
+      background: #ffebae;
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 #66512c;
+    }
+
+    :root.dark .quest-card {
+      background: #302b20;
+      border-color: #d3b56d;
+      color: #fff3cf;
+      box-shadow: 5px 5px 0 #d3b56d;
+    }
+
+    :root.dark .quest-card:hover {
+      background: #3c3423;
+      box-shadow: 7px 7px 0 #d3b56d;
+    }
+
+    .quest-card:focus-visible {
+      outline: 3px solid var(--text);
+      outline-offset: 8px;
+    }
+
+    .quest-card-label {
+      display: block;
+      margin-bottom: 0.75rem;
+      font: bold 0.8rem monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .quest-card .link-card-title {
+      color: inherit;
+      font: bold 1.5rem monospace;
+      margin-bottom: 0.6rem;
+    }
+
+    .quest-card .link-card-description {
+      color: inherit;
+    }
+
+    .quest-card-start {
+      display: inline-block;
+      margin-top: 1.25rem;
+      padding: 0.55rem 0.85rem;
+      background: #386044;
+      color: #fff;
+      border: 2px solid #243e2c;
+      box-shadow: 2px 2px 0 #243e2c;
+      font: bold 0.9rem monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .quest-card {
+        transition: none;
+      }
+
+      .quest-card:hover {
+        transform: none;
+      }
+    }
+
     @media (max-width: 768px) {
       .page-title {
         font-size: 2.2rem;
@@ -204,44 +283,78 @@
     </div>
 
     <div class="content">
-      <p>Besides for a few small articles on Judaism and Artificial Intelligence, I am working on two substantial projects on the interaction of AI with the Jewish community and Jewish thought.
-        One of those is a secret! But I assure you my cabal of kabbalists are doing well.
-      </p>
-      <p>My public project - and soon to be an actual book from a real publishing company! - is the Jewish Handbook of AI Ethics. I'd love for help on developing the online resources associated with that book to make it into something actually useful!
+      <p>
+        Besides for a few small articles on Judaism and Artificial Intelligence, I am working creating a Jewish Handbook of AI Ethics. Check it out below! 
+        I'd love for help on developing the online resources associated with that book to make it into something actually useful!
       </p>
 
       <div class="link-list">
         <a href="https://jewishai.me" class="link-card">
           <div class="link-card-title">🌐 Jewish Handbook of AI Ethics</div>
-          <div class="link-card-description">An online handbook exploring Jewish perspectives on artificial intelligence ethics.</div>
+          <div class="link-card-description">An online index and handbook exploring Jewish perspectives on artificial intelligence ethics.</div>
         </a>
       </div>
-      <p>Here is some of the more informal writing (more like "thinking aloud") on the topic of AI from a Jewish lens:
+
+      <p>Here is some of the more informal writing (more like "thinking aloud") on the topic of AI from a Jewish lens. First, my main series on the most important questions:
       </p>
+
       <div class="link-list">
+        <a href="https://rishonimpodcast.substack.com/p/ai-ethics-as-applied-rabbinical-studies" class="link-card">
+          <div class="link-card-title">AI Ethics as Applied Rabbinical Studies</div>
+          <div class="link-card-description">The challenges of AI present a true real-live test of the Torah's relevance to the modern world. Are we up to the challenge?</div>
+        </a>
         <a href="https://rishonimpodcast.substack.com/p/rabbinic-discourse-on-artificial" class="link-card">
-          <div class="link-card-title">Rabbinic Discourse on AI is Upside-Down, Part 1</div>
+          <div class="link-card-title">Rabbinic Discourse on AI is Upside-Down, Part 1: Pesak and Personhood</div>
           <div class="link-card-description">On how to ask the right questions (and mild complaints about rabbinic discussions on AI).</div>
         </a>
         <a href="https://rishonimpodcast.substack.com/p/rabbinic-discourse-on-ai-is-upside" class="link-card">
-          <div class="link-card-title">Rabbinic Discourse on AI is Upside-Down, Part 2</div>
+          <div class="link-card-title">Rabbinic Discourse on AI is Upside-Down, Part 2: Economic Disruption</div>
           <div class="link-card-description">Some thoughts on economic disruption due to technological innovations.</div>
+        </a>
+        <a href="https://rishonimpodcast.substack.com/p/rabbinic-discourse-on-ai-is-upside-76a" class="link-card">
+          <div class="link-card-title">Rabbinic Discourse on AI is Upside-Down, Part 3: The End of the World</div>
+          <div class="link-card-description">Jewish thought should have what to say about the potential for AI to cause risks of catastrophic proportions, like nuclear weapons.</div>
+        </a>
+        <a href="https://rishonimpodcast.substack.com/p/what-to-a-jew-is-the-end-of-the-world" class="link-card">
+          <div class="link-card-title">What, to a Jew, is the end of the world?</div>
+          <div class="link-card-description">An addendum to Part 3, on Jewish survival in the face of danger.</div>
+        </a>
+      </div>
+
+      <p>And here's some of my other writing on AI x Judaism questions</p>
+
+      <div class="link-list">
+        <a href="https://rishonimpodcast.substack.com/p/if-youre-gonna-use-ai-for-writing" class="link-card">
+          <div class="link-card-title">If you're gonna use AI for writing...</div>
+          <div class="link-card-description">Please do it sparingly and tell everyone that you did!</div>
+        </a>
+        <a href="https://rishonimpodcast.substack.com/p/claude-what-is-it-good-for" class="link-card">
+          <div class="link-card-title">Claude: what is it good for?</div>
+          <div class="link-card-description">Ten things I built thanks to AI (Claude, in particular). Number 8 may surprise you!</div>
+        </a>
+        <a href="https://rishonimpodcast.substack.com/p/you-are-a-person-first" class="link-card">
+          <div class="link-card-title">You Are a Person, First</div>
+          <div class="link-card-description">On moral obligations beyond Jewish law, and why Jews should speak up about AI issues even if these are not particularly Jewish issues, but human ones.</div>
+        </a>
+        <a href="https://rishonimpodcast.substack.com/p/its-not-just-about-jewish-law" class="link-card">
+          <div class="link-card-title">It's not just about Jewish law</div>
+          <div class="link-card-description">If we are going to meet the challenge of AI, we will need to expand beyond Orthodox Jewry's conservativism and limited thinking of the past century.</div>
         </a>
         <a href="https://rishonimpodcast.substack.com/p/ai-the-rabbi" class="link-card">
           <div class="link-card-title">AI the Rabbi?</div>
-          <div class="link-card-description">How LLMs and rabbis don't think the same way, and that difference matters.</div>
+          <div class="link-card-description">How LLMs and rabbis don't think the same way, and the possible tradeoff between knowledge and creativity.</div>
         </a>
         <a href="https://rishonimpodcast.substack.com/p/rabbinic-discourse-on-artificial-d26" class="link-card">
           <div class="link-card-title">AI and Idolatry</div>
           <div class="link-card-description">Jewish texts on idolatry may prove to have surprisingly useful insights on AI.</div>
         </a>
-        <a href="https://rishonimpodcast.substack.com/p/ai-ethics-as-applied-rabbinical-studies" class="link-card">
-          <div class="link-card-title">AI Ethics as Applied Rabbinical Studies</div>
-          <div class="link-card-description">The challenges of AI present a true real-live test of the Torah's relevance to the modern world. Are we up to the challenge?</div>
-        </a>
-        <a href="https://rishonimpodcast.substack.com/p/its-not-just-about-jewish-law" class="link-card">
-          <div class="link-card-title">It's not just about Jewish law</div>
-          <div class="link-card-description">If we are going to meet the challenge of AI, we will need to expand beyond Orthodox Jewry's conservativism and limited thinking of the past century.</div>
+      </div>
+      <p>Oh, and just for fun, here's a game I built with the help of Claude Opus 5.5</p>
+      <div class="link-list">
+        <a href="https://jewishai.me/kodshim-quest" class="link-card quest-card">
+          <div class="link-card-title">Kodshim Quest</div>
+          <div class="link-card-description">A Pokemon-style game to learn the basic rules of sacrifices.</div>
+          <span class="quest-card-start">Start quest <span aria-hidden="true">▶</span></span>
         </a>
       </div>
     </div>

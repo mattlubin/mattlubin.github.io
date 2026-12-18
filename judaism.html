@@ -171,11 +171,6 @@
       color: var(--judaism-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .section-title {
-        color: var(--judaism-light);
-      }
-    }
 
     .section-intro {
       font-size: 1rem;
@@ -193,11 +188,6 @@
       color: var(--judaism-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .section-intro a {
-        color: var(--judaism-light);
-      }
-    }
 
     /* Link cards */
     .link-list {
@@ -228,11 +218,6 @@
       background: linear-gradient(90deg, rgba(93, 118, 171, 0.12) 0%, transparent 100%);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .link-card:hover {
-        background: linear-gradient(90deg, rgba(93, 118, 171, 0.12) 0%, transparent 100%);
-      }
-    }
 
     .link-card-title {
       font-size: 1.1rem;
@@ -245,16 +230,52 @@
       color: var(--judaism-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .link-card-title {
-        color: var(--judaism-light);
-      }
-    }
 
     .link-card-description {
       font-size: 0.9rem;
       color: var(--text-muted);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .bookshelf-card {
+      padding: 1.75rem;
+      border: 1px solid #9c7a2b;
+      border-left: 5px solid #7a211e;
+      border-radius: 4px;
+      background: linear-gradient(135deg, rgba(156, 122, 43, 0.1), transparent);
+    }
+
+    .bookshelf-card:hover,
+    :root.dark .bookshelf-card:hover {
+      border-left-color: #9c7a2b;
+      background: linear-gradient(135deg, rgba(156, 122, 43, 0.18), transparent);
+    }
+
+    .bookshelf-card:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 4px;
+    }
+
+    .bookshelf-card-label {
+      display: block;
+      margin-bottom: 0.75rem;
+      color: var(--text-muted);
+      font: 600 0.75rem -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .bookshelf-card .link-card-title {
+      font-size: 1.4rem;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+
+    .bookshelf-card-action {
+      display: block;
+      margin-top: 1rem;
+      color: var(--text);
+      font-style: italic;
     }
 
     @media (max-width: 768px) {
@@ -380,6 +401,11 @@
         </div>
         <p class="section-intro">Book reviews and scholarship on Jewish thinkers.</p>
         <div class="link-list">
+          <a href="bookshelf-essay.html" class="link-card bookshelf-card">
+            <span class="bookshelf-card-label">An immersive essay &middot; 55 minute read</span>
+            <div class="link-card-title">The Heavy Weight of the Jewish Bookshelf</div>
+            <div class="link-card-description">Settle in for a longer read: an unrepentant booklover considers the costs of having so many <em>seforim</em>, and the values of having and writing books. With some enhanced reading features.</div>
+          </a>
           <a href="https://thelehrhaus.com/holidays/the-light-at-the-end-of-the-night-rav-hutner-on-the-pesach-seder-and-the-problem-of-evil/" class="link-card">
             <div class="link-card-title">R. Hutner on the Pesach Seder and the Problem of Evil</div>
             <div class="link-card-description">An investigation into the theodicy of Rabbi Isaac Hutner and its context within his thought more generally. <em>Lehrhaus, 2025.</em></div>

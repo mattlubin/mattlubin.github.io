@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictable Chaos · Advanced — Matt Lubin</title>
+    <meta name="description" content="Explore Boltzmann weights, time averages and occupancy fluctuations with 1 to 256 independent receptors.">
+
+    <!-- KaTeX for LaTeX-quality math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="thermo.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="header-nav">
+            <a href="/index.html">[home]</a> &middot;
+            <a href="/biology.html">[biology]</a> &middot;
+            <a href="/everything.html">[everything]</a> &middot;
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <span id="themeIcon">&#9790;</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ===== TITLE ===== -->
+        <div class="titleblock">
+            <div class="eyebrow">Interactive &middot; Statistical Mechanics</div>
+            <h1 class="page-title">Predictable Chaos</h1>
+            <p class="page-subtitle">From molecular energy to fluctuations in a population.</p>
+            <nav class="versions" aria-label="Model version">
+                <a href="models-thermo.html">Simplified</a>
+                <a href="models-thermo-advanced.html" aria-current="page">Advanced</a>
+            </nav>
+            <hr class="rule">
+        </div>
+
+        <!-- ===== OPENING ===== -->
+        <section class="essay first-section">
+            <p class="lead">Freeze time around a receptor in water. Is there a molecule in its binding pocket? Look again a moment later and the answer might change. Molecules jostle, come together, and drift apart. We can’t predict when a particular receptor will catch or release its next partner.</p>
+
+            <p>Now look at thousands of identical, independent receptors in the same solution. At equilibrium, the fraction holding a molecule barely flickers, even as individual molecules come and go. We can predict that fraction from the concentration of free molecules and their affinity for the receptor.</p>
+
+            <p>Let’s follow just one receptor. Give it one binding site and one kind of partner, called a <em>ligand</em>. The site can be empty or occupied. Imagine the bath is so large that capturing a ligand makes no appreciable difference to the concentration. What’s the probability that we’ll catch the site occupied?</p>
+
+            <p>Two things tip the balance. First, <strong>concentration</strong>. Twice as many free ligands per unit volume means twice the odds of binding. Odds compare bound sites to empty ones. Starting with one bound for every one empty, doubling the concentration gives two bound for every one empty. The bound fraction rises from one-half to two-thirds. Second, <strong>energy</strong>. At a fixed temperature, the lower the energy of the bound state relative to the empty receptor and a free ligand, the more often we find the site occupied.</p>
+
+            <p>Here’s how statistical mechanics combines the two. It hands each state a <strong>weight</strong>, and sets the probability of a state to its weight divided by the sum of all the weights. The empty receptor is the reference, weight 1. The bound state's weight rolls the two pulls into one number &mdash; <span class="m" data-tex="c/c_0"></span> for concentration, times the <strong>Boltzmann factor</strong> <span class="m" data-tex="e^{-\Delta\varepsilon/k_BT}"></span> for the energy difference. Their sum is the <strong>partition function</strong> <span class="m" data-tex="Z"></span>. Divide by it and the weights become probabilities. <strong>Try changing one factor at a time.</strong></p>
+        </section>
+
+        <!-- ===== FIGURE 1 EXHIBIT ===== -->
+        <figure class="exhibit breakout" id="exhibit">
+            <div class="fig-label">
+                <span class="tag">Figure 1</span>
+                <span class="desc">A two-state receptor in a bath of ligands &mdash; the simulation and its arithmetic, side by side.</span>
+            </div>
+
+            <div class="zbuilder">
+                <div class="how"><b>Try it &mdash;</b> drag the two sliders below, or tap a <b>preset</b> button, and watch the chamber, the equation, and the curve all move together.</div>
+                <div class="zeq" id="zEqLine"></div>
+                <div class="flow" id="flowStrip">
+                    <span class="flow-lead">Predicted</span>
+                    <b class="flow-p" id="flowP">p = 0.50</b>
+                    <span class="flow-seen">Observed <b id="flowOcc">8 / 16</b></span>
+                    <span class="flow-seen"><span class="dot-accent"></span> prediction on the curve</span>
+                </div>
+
+                <div class="factors">
+                    <div class="factor ref">
+                        <div class="f-sym" data-tex="1"></div>
+                        <div class="f-name">Empty &middot; reference</div>
+                        <div class="f-desc">weight fixed at 1 &mdash; every other state is measured against it</div>
+                    </div>
+
+                    <div class="factor conc" id="cardConc">
+                        <div class="f-sym" data-tex="\dfrac{c}{c_0}"></div>
+                        <div class="f-name">Free ligand concentration</div>
+                        <div class="f-desc">the bath's ligand concentration <span class="m" data-tex="c"></span> relative to a reference <span class="m" data-tex="c_0"></span> &mdash; equals 1 at the reference, higher when crowded</div>
+                        <input type="range" id="concSlider" min="0" max="900" value="600" aria-label="Relative free ligand concentration">
+                        <div class="f-ends"><span>dilute</span><span>packed</span></div>
+                        <div class="f-readout"><span class="f-val mono" id="concTermVal">1.00</span><span class="f-x">&times; bound weight</span></div>
+                    </div>
+
+                    <div class="factor energy" id="cardEnergy">
+                        <div class="f-sym" data-tex="e^{-\Delta\varepsilon/k_BT}"></div>
+                        <div class="f-name">Binding favorability</div>
+                        <div class="f-desc">how much the bound state is favored energetically &mdash; <span class="m" data-tex="\Delta\varepsilon"></span>, the binding energy, in units of <span class="m" data-tex="k_BT"></span></div>
+                        <input type="range" id="energySlider" min="-10" max="2" value="0" step="0.5" aria-label="Binding energy">
+                        <div class="f-ends"><span>strong −10</span><strong id="energyValue">0 kBT</strong><span>weak +2</span></div>
+                        <div class="f-readout"><span class="f-val mono" id="energyTermVal">1.00</span><span class="f-x">&times; bound weight</span></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="ctl-group">
+                        <span class="ctl-label">Jump to</span>
+                        <div class="btn-row" id="presets">
+                            <button type="button" class="btn-preset" data-ratio="0.05">Dilute</button>
+                            <button type="button" class="btn-preset" data-ratio="1">Midpoint (K&#8202;<sub>d</sub>)</button>
+                            <button type="button" class="btn-preset" data-ratio="50">Saturating</button>
+                        </div>
+                    </div>
+                    <div class="ctl-group">
+                        <span class="ctl-label">Chamber</span>
+                        <div class="btn-row">
+                            <button type="button" class="btn-util" id="btnShuffle">&#8635;&nbsp;Shuffle</button>
+                            <button type="button" class="btn-util" id="btnPause" aria-pressed="false">&#9208;&nbsp;Pause</button>
+                            <button type="button" class="btn-util" id="btnReset">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panels">
+                <!-- chamber -->
+                <div class="panel">
+                    <div class="panel-title">The chamber · <span id="population">16 receptors</span></div>
+                    <label class="panel-sub">Number of receptors
+                        <select id="populationSelect">
+                            <option>1</option><option selected>16</option><option>64</option><option>256</option>
+                        </select>
+                    </label>
+                    <canvas id="chamber" aria-label="Ligand bath and receptors. Occupied sites have red centers."></canvas>
+                    <div class="chamber-readout">
+                        <span>Observed bound: <b id="obsP">0.00</b> <span class="ro-note" id="obsCount">&mdash; 0 of 16</span></span>
+                        <span>Predicted: <span class="dot-accent"></span> <b id="predP">0.00</b></span>
+                    </div>
+                    <div class="chamber-readout statistics">
+                        <span>Running average <b id="average"></b></span>
+                        <span><b id="samples"></b> snapshots</span>
+                    </div>
+                    <div class="chamber-readout chamber-sub">
+                        <span>The average starts over whenever you change a setting or shuffle. For larger groups, circles stand in for proteins.</span>
+                        <span>Bath dots show relative concentration on a log scale. Each site exchanges ligands with the full bath.</span>
+                        <span>Animation speed is illustrative. Shuffle draws a fresh equilibrium sample.</span>
+                    </div>
+                </div>
+
+                <!-- ledger -->
+                <div class="panel">
+                    <div class="panel-title">States &amp; weights &middot; building <span style="text-transform:none">Z</span></div>
+                    <div class="ledger">
+                        <div class="lrow">
+                            <div class="lrow-head">
+                                <span class="state"><span class="swatch empty"></span> Empty (reference)</span>
+                                <span class="wval" id="wEmpty">1.00</span>
+                            </div>
+                            <div class="track"><div class="fill empty" id="barEmpty" style="width:30%"></div></div>
+                        </div>
+                        <div class="lrow">
+                            <div class="lrow-head">
+                                <span class="state"><span class="swatch bound"></span> Bound</span>
+                                <span class="wval" id="wBound">1.00</span>
+                            </div>
+                            <div class="track"><div class="fill bound" id="barBound" style="width:30%"></div></div>
+                        </div>
+                        <div class="zline">
+                            <span class="lbl">Partition function <span class="m" data-tex="Z"></span></span>
+                            <span class="wval" id="zVal" style="font-size:0.95rem">2.00</span>
+                        </div>
+                        <div class="prob-wrap">
+                            <div class="prob-bar">
+                                <div class="prob-seg empty" id="segEmpty" style="width:50%">50%</div>
+                                <div class="prob-seg bound" id="segBound" style="width:50%">50%</div>
+                            </div>
+                            <div class="prob-legend"><span>p(empty)</span><span>p(bound)</span></div>
+                        </div>
+                        <div class="live-eq">
+                            <div class="md" id="eqZ"></div>
+                            <div class="md" id="eqP"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- binding curve -->
+            <div class="panel curve-panel">
+                <div class="panel-title">Binding curve &middot; <span style="text-transform:none">p</span>(bound) vs concentration</div>
+                <p class="panel-sub">The dot marks the predicted probability. The dashed guide marks half occupancy at <b id="kdReadout"></b>.</p>
+                <canvas id="curve"></canvas>
+            </div>
+
+            <figcaption class="fig-caption">
+                <b>Figure 1.</b> Each receptor binds independently. The dots above the sites represent a large reservoir, so binding never depletes the display. The chamber shows one snapshot, while the curve gives the equilibrium probability for each concentration at the selected energy. Pause to inspect a snapshot. Changing a setting draws a new sample even while paused.
+            </figcaption>
+        </figure>
+
+        <!-- ===== READING THE EQUATION ===== -->
+        <section class="essay">
+            <h2><span class="num">The Boltzmann factor</span>Why an exponential?</h2>
+            <p>Imagine a receptor and its surroundings sharing a fixed supply of energy. If the receptor takes some energy, the surroundings have less to distribute among the motions of water and other molecules. There are usually fewer ways to do that. To find the odds of a particular receptor configuration, count how many microscopic arrangements of the surroundings go with it.</p>
+            <p>Call that count <span class="m" data-tex="\Omega"></span>. The entropy of the surroundings is <span class="m" data-tex="S=k_B\ln\Omega"></span>. If the receptor gains energy <span class="m" data-tex="\Delta\varepsilon"></span>, a large heat bath at temperature <span class="m" data-tex="T"></span> loses that energy. Its entropy changes by approximately <span class="m" data-tex="-\Delta\varepsilon/T"></span>. Taking the ratio of the counts gives the energy factor.</p>
+            <div class="md boxed" data-tex="\frac{\Omega_{\rm after}}{\Omega_{\rm before}}=e^{\Delta S_{\rm bath}/k_B}\approx e^{-\Delta\varepsilon/(k_BT)}"></div>
+            <p>Lower the energy by one unit of <span class="m" data-tex="k_BT"></span> and the weight grows by a factor of <span class="m" data-tex="e\approx2.72"></span>. Lower it by another unit and the same factor applies again. This multiplication is why equal steps on the energy slider move the midpoint equal distances along the logarithmic concentration axis.</p>
+
+            <h2><span class="num">Reading the equation</span>What each piece does</h2>
+
+            <p>The first factor, <span class="m" data-tex="c/c_0"></span>, compares the free ligand concentration with a fixed reference concentration. The second, <span class="m" data-tex="e^{-\Delta\varepsilon/k_BT}"></span>, compares the binding energy with the thermal energy scale <span class="m" data-tex="k_BT"></span>. A negative energy difference makes this factor larger than one. Multiply the factors to get the bound weight, then divide by the sum of both weights.</p>
+
+            <div class="md boxed" data-tex="p_\text{bound} = \frac{(c/c_0)\,e^{-\Delta\varepsilon/k_BT}}{1 + (c/c_0)\,e^{-\Delta\varepsilon/k_BT}}"></div>
+            <aside class="aside"><strong>Where does entropy enter?</strong> This model gives each state a single energy. Real binding can restrict the ways a ligand moves and release water molecules confined in the pocket. Both change entropy. For a dilute solution, use the standard binding free energy per molecule in place of <span class="m" data-tex="\Delta\varepsilon"></span>, with the same reference concentration. In molar units, <span class="m" data-tex="\Delta G^\circ=\Delta H^\circ-T\Delta S^\circ"></span> and the factor becomes <span class="m" data-tex="e^{-\Delta G^\circ/(RT)}"></span>.</aside>
+            <p>Two receptors can spend the same fraction of time occupied even if one exchanges ligands much faster. To predict how long a ligand stays, we also need to know its release rate.</p>
+            <p>The shape of the curve follows directly. When the bound weight is much smaller than 1 &mdash; little ligand, or a weak pocket &mdash; <span class="m" data-tex="p_\text{bound}"></span> is small and rises in proportion to <span class="m" data-tex="c"></span>. When it is much larger than 1, <span class="m" data-tex="p_\text{bound}"></span> approaches 1 and the receptor is saturated. More ligand changes very little because the site is almost always occupied already. That curve is the <strong>Langmuir isotherm</strong> drawn beneath the chamber.</p>
+
+            <h2><span class="num">The midpoint</span>Where binding is half</h2>
+
+            <p>Between those two limits is the concentration where the bound weight equals exactly 1. There the empty and bound weights are equal, so the receptor is bound half the time. Set <span class="m" data-tex="(c/c_0)\,e^{-\Delta\varepsilon/k_BT} = 1"></span> and solve for <span class="m" data-tex="c"></span>:</p>
+
+            <div class="md boxed" data-tex="K_d = c_0\,e^{+\Delta\varepsilon/k_BT}"></div>
+
+            <p><span class="m" data-tex="K_d"></span>, the <strong>dissociation constant</strong>, is the concentration at which the expected bound fraction is one-half &mdash; the standard measure of binding affinity. A more negative <span class="m" data-tex="\Delta\varepsilon"></span> (tighter binding) makes <span class="m" data-tex="K_d"></span> smaller, so a strong binder reaches half-occupancy at a lower concentration. Hit the <em>Midpoint</em> preset to set <span class="m" data-tex="c = K_d"></span>, without changing the energy. The other presets set the concentration to 0.05 or 50 times the current midpoint.</p>
+        </section>
+
+        <section class="essay">
+            <h2><span class="num">Things to try</span>A few experiments</h2>
+            <p>Choose <em>Midpoint</em> with the energy at zero. Now drag the energy from +2 to −10. The concentration stays fixed. Watch the midpoint move to the left as binding becomes more favorable. Press <em>Midpoint</em> again. How far did you have to lower the concentration to get back to half occupancy?</p>
+            <p>Press <em>Reset</em>. Compare relative concentrations of 1, 10, and 100. The predicted fraction rises from 50% to 91% to 99%. As the sites fill up, each tenfold increase makes a smaller difference. A drug’s effect also depends on what the occupied receptors do next.</p>
+            <h2><span class="num">Fluctuations</span>How much should the fraction wander?</h2>
+            <p>Reset, then choose one receptor. The observed fraction jumps between zero and one, even though the prediction stays at one-half. Let the chamber run. The running average gives equal weight to the initial snapshot and each subsequent simulation sweep. It approaches the equilibrium probability over time. Nearby snapshots are correlated because a site can hold its ligand through many sweeps.</p>
+            <p>Now try 16, 64, and 256 receptors. Each independent site is a yes-or-no trial with probability <span class="m" data-tex="p"></span>. The number occupied in a single equilibrium snapshot follows a binomial distribution with mean <span class="m" data-tex="Np"></span> and variance <span class="m" data-tex="Np(1-p)"></span>. Divide the count by <span class="m" data-tex="N"></span> to get the fraction. Its standard deviation is</p>
+            <div class="md boxed" data-tex="\sigma_{\rm fraction}=\sqrt{\frac{p(1-p)}{N}}"></div>
+            <p>At half occupancy, the standard deviation falls from 12.5 percentage points for 16 sites to about 3.1 points for 256. Pause and shuffle to compare independent snapshots. Increasing the population makes each snapshot more predictable, even though every individual site is still equally likely to be empty or bound.</p>
+            <p><a href="#exhibit">Return to the chamber</a> or <a href="models-thermo.html">open the simplified model</a>.</p>
+        </section>
+
+        <div class="credit">
+            Built on the lattice model in Chapter&nbsp;6 of <a href="https://www.routledge.com/Physical-Biology-of-the-Cell/Phillips-Kondev-Theriot-Garcia/p/book/9780815344506">Physical Biology of the Cell</a> by Phillips, Kondev, Theriot, and Garcia.
+            <br>Other models: <a href="/models-chemotaxis.html">Chemotaxis</a> &middot; <a href="/models-enzyme-kinetics.html">Enzymes</a> &middot; <a href="/models-a-helix-game.html">Alpha Helix Architect</a>
+        </div>
+    </main>
+
+    <!-- KaTeX + simulation -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script src="thermo-sim.js"></script>
+
+    <script>
+        // ---------- theme toggle ----------
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const icon = document.getElementById('themeIcon');
+            const root = document.documentElement;
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') { root.classList.add('dark'); icon.textContent = '\u2600'; }
+            else if (saved === 'light') { root.classList.add('light'); icon.textContent = '\u263E'; }
+            toggle.addEventListener('click', () => {
+                if (root.classList.contains('dark')) {
+                    root.classList.remove('dark'); root.classList.add('light');
+                    localStorage.setItem('theme', 'light'); icon.textContent = '\u263E';
+                } else {
+                    root.classList.remove('light'); root.classList.add('dark');
+                    localStorage.setItem('theme', 'dark'); icon.textContent = '\u2600';
+                }
+                window.dispatchEvent(new Event('themeChanged'));
+            });
+        })();
+    </script>
+</body>
+</html>

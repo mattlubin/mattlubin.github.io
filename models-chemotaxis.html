@@ -6,558 +6,114 @@
     <title>Chemotaxis Modeling - Matt Lubin</title>
     <meta name="description" content="Interactive simulation of bacterial chemotaxis - how bacteria navigate chemical gradients">
     <style>
-        /* Root variables for theming - matching biology.html */
         :root {
-            --bg-light: #faf8f5;
-            --bg-dark: #1a1614;
-            --text-light: #2d2a26;
-            --text-dark: #e8e4df;
-            --text-muted-light: #6b6762;
-            --text-muted-dark: #9a9288;
-            --biology: #2d7a5e;
-            --biology-light: #3d9a78;
+            --bg-light: #faf8f5; --bg-dark: #1a1614;
+            --text-light: #2d2a26; --text-dark: #e8e4df;
+            --text-muted-light: #6b6762; --text-muted-dark: #9a9288;
+            --biology: #2d7a5e; --biology-light: #3d9a78;
+            --blind: #e07a2f;
+            --smart: #00746d;
         }
+        :root { --bg: var(--bg-light); --text: var(--text-light); --text-muted: var(--text-muted-light); --panel: #ffffff; --panel-border: rgba(45,42,38,0.14); }
+        :root.dark { --bg: var(--bg-dark); --text: var(--text-dark); --text-muted: var(--text-muted-dark); --panel: #2a2520; --panel-border: rgba(232,228,223,0.16); --smart: #2fa89f; }
 
-        :root {
-            --bg: var(--bg-light);
-            --text: var(--text-light);
-            --text-muted: var(--text-muted-light);
-        }
-
-        :root.dark {
-            --bg: var(--bg-dark);
-            --text: var(--text-dark);
-            --text-muted: var(--text-muted-dark);
-        }
-
-        /* Light mode is the default - dark mode only activates via toggle */
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
+            background-color: var(--bg); color: var(--text); line-height: 1.6;
             transition: background-color 0.3s ease, color 0.3s ease;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            min-height: 100vh; display: flex; flex-direction: column;
         }
 
-        .site-header {
-            padding: 1.5rem 2rem;
-            text-align: center;
-        }
+        .site-header { padding: 1.5rem 2rem; text-align: center; }
+        .header-nav { font-size: 0.9rem; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .header-nav a { color: var(--text-muted); text-decoration: none; margin: 0 0.4rem; transition: color 0.2s ease; }
+        .header-nav a:hover { color: var(--text); }
+        .theme-toggle { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 0; margin: 0 0.4rem; }
+        .theme-toggle:hover { color: var(--text); }
 
-        .header-nav {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        .header-nav a {
-            color: var(--text-muted);
-            text-decoration: none;
-            margin: 0 0.4rem;
-            transition: color 0.2s ease;
-        }
-
-        .header-nav a:hover {
-            color: var(--text);
-        }
-
-        .theme-toggle {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            padding: 0;
-            margin: 0 0.4rem;
-            transition: color 0.2s ease;
-        }
-
-        .theme-toggle:hover {
-            color: var(--text);
-        }
-
-        .page-hero {
-            text-align: center;
-            padding: 2rem 2rem 1rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .page-title {
-            font-size: 2.5rem;
-            font-weight: 400;
-            margin-bottom: 0.5rem;
+        .page-hero { text-align: center; padding: 2rem 2rem 1rem; max-width: 800px; margin: 0 auto; }
+        .eyebrow { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--biology); font-weight: 600; margin-bottom: 0.8rem; }
+        :root.dark .eyebrow { color: var(--biology-light); }
+        .page-title { font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 400; margin-bottom: 0.5rem; line-height: 1.15;
             background: linear-gradient(135deg, var(--biology) 0%, var(--biology-light) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .page-subtitle {
-            font-size: 1rem;
-            color: var(--text-muted);
-            font-weight: 300;
-            font-style: italic;
-        }
-
-        .intro {
-            max-width: 700px;
-            margin: 0 auto 2rem;
-            padding: 0 2rem;
-            font-size: 1.05rem;
-            line-height: 1.8;
-        }
-
-        .intro p {
-            margin-bottom: 1rem;
-        }
-
-        .intro a {
-            color: var(--biology);
-            text-decoration: none;
-            border-bottom: 1px solid var(--biology);
-            transition: color 0.2s ease;
-        }
-
-        :root.dark .intro a {
-            color: var(--biology-light);
-            border-bottom-color: var(--biology-light);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .intro a {
-                color: var(--biology-light);
-                border-bottom-color: var(--biology-light);
-            }
-        }
-
-        .intro a:hover {
-            color: var(--biology-light);
-        }
-
-        .container {
-            text-align: center;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 1rem 3rem;
-        }
-
-        .main-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .simulation-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        #tumbleRunCanvasContainer {
-            display: inline-block;
-            cursor: pointer;
-            border-radius: 24px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-
-        .controls-section {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            width: 100%;
-            max-width: 500px;
-        }
-
-        canvas {
-            display: block;
-        }
-
-        .instructions {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 8px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            padding: 15px 20px;
-            background: var(--bg);
-            border: 1px solid var(--text-muted);
-            border-left: 4px solid var(--biology);
-            border-radius: 0 12px 12px 0;
-            width: 100%;
-            transition: background-color 0.3s ease;
-        }
-
-        .graph-container {
-            background: white;
-            border-radius: 12px;
-            padding: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            width: 100%;
-        }
-
-        :root.dark .graph-container {
-            background: #2a2520;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .graph-container {
-                background: #2a2520;
-            }
-        }
-
-        .graph-canvas {
-            width: 100%;
-            height: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            background: #f7fafc;
-        }
-
-        :root.dark .graph-canvas {
-            border-color: #4a4540;
-            background: #1a1614;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .graph-canvas {
-                border-color: #4a4540;
-                background: #1a1614;
-            }
-        }
-
-        .graph-title {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--biology);
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        :root.dark .graph-title {
-            color: var(--biology-light);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .graph-title {
-                color: var(--biology-light);
-            }
-        }
-
-        .graph-title .icon {
-            width: 16px;
-            height: 16px;
-        }
-
-
-        .control-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            color: var(--biology);
-            font-size: 14px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        :root.dark .control-header {
-            color: var(--biology-light);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .control-header {
-                color: var(--biology-light);
-            }
-        }
-
-        .icon {
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .icon svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        .graph-subtitle {
-            font-size: 11px;
-            color: var(--text-muted);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            margin-bottom: 6px;
-        }
-
-        .control-description {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.4;
-            margin-top: -4px;
-            margin-bottom: 2px;
-            text-align: left;
-            width: 100%;
-        }
-
-        .slider-container {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .slider {
-            width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            outline: none;
-            -webkit-appearance: none;
-            background: var(--text-muted);
-        }
-
-        .slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: var(--biology);
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .slider:hover::-webkit-slider-thumb {
-            transform: scale(1.3);
-        }
-
-        .slider::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: var(--biology);
-            cursor: pointer;
-            border: none;
-            transition: transform 0.2s ease;
-        }
-
-        .slider:hover::-moz-range-thumb {
-            transform: scale(1.3);
-        }
-
-        .slider-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            color: var(--text-muted);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        .value-display {
-            font-size: 12px;
-            color: var(--text);
-            text-align: center;
-            font-weight: 500;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        .stats-display {
-            margin-top: 8px;
-            padding: 8px;
-            background: rgba(45, 122, 94, 0.08);
-            border-radius: 6px;
-            font-size: 11px;
-            color: var(--text);
-            text-align: center;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        .stats-label {
-            font-weight: 600;
-            margin-bottom: 3px;
-            color: var(--biology);
-        }
-
-        :root.dark .stats-label {
-            color: var(--biology-light);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .stats-label {
-                color: var(--biology-light);
-            }
-        }
-
-        .stats-value {
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .math-section {
-            max-width: 700px;
-            margin: 2rem auto;
-            padding: 0 2rem;
-        }
-
-        .math-section h2 {
-            font-size: 1.4rem;
-            font-weight: 400;
-            color: var(--biology);
-            margin-bottom: 1rem;
-        }
-
-        :root.dark .math-section h2 {
-            color: var(--biology-light);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .math-section h2 {
-                color: var(--biology-light);
-            }
-        }
-
-        .math-section p {
-            font-size: 1rem;
-            line-height: 1.8;
-            margin-bottom: 1rem;
-        }
-
-        .math-box {
-            background: rgba(45, 122, 94, 0.08);
-            border-left: 3px solid var(--biology);
-            padding: 1rem 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 0 8px 8px 0;
-            font-family: 'Courier New', monospace;
-            overflow-x: auto;
-        }
-
-        .math-box .equation {
-            font-size: 1.1rem;
-            margin: 0.5rem 0;
-            color: var(--text);
-        }
-
-        .math-box .label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            margin-top: 0.5rem;
-        }
-
-        .math-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1rem 0;
-            font-size: 0.95rem;
-        }
-
-        .math-table th, .math-table td {
-            padding: 0.5rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid var(--text-muted);
-        }
-
-        .math-table th {
-            font-weight: 600;
-            color: var(--biology);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        :root.dark .math-table th {
-            color: var(--biology-light);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .math-table th {
-                color: var(--biology-light);
-            }
-        }
-
-        .math-table td {
-            font-family: 'Courier New', monospace;
-        }
-
-        .math-table td:first-child {
-            font-family: inherit;
-        }
-
-        .credit {
-            max-width: 700px;
-            margin: 2rem auto 0;
-            padding: 1rem 2rem;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            font-style: italic;
-            border-top: 1px solid var(--text-muted);
-        }
-
-        .credit a {
-            color: var(--text-muted);
-            text-decoration: none;
-            border-bottom: 1px solid var(--text-muted);
-        }
-
-        .credit a:hover {
-            color: var(--text);
-        }
-
-        @media (max-width: 768px) {
-            .page-title {
-                font-size: 2rem;
-            }
-
-            .intro {
-                font-size: 1rem;
-            }
-
-            .right-section {
-                height: auto;
-            }
-
-            .graphs-section {
-                height: auto;
-            }
-
-            .graph-container {
-                height: auto;
-                min-height: 160px;
-            }
-
-            .control-group {
-                height: auto;
-                min-height: 140px;
-            }
-        }
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-subtitle { font-size: 1.05rem; color: var(--text-muted); font-style: italic; }
+
+        .prose { max-width: 700px; margin: 0 auto 1.5rem; padding: 0 1.25rem; font-size: 1.08rem; line-height: 1.8; }
+        .prose p { margin-bottom: 1rem; }
+        .prose a { color: var(--biology); text-decoration: none; border-bottom: 1px solid var(--biology); }
+        :root.dark .prose a { color: var(--biology-light); border-bottom-color: var(--biology-light); }
+        .prose h2 { font-size: 1.45rem; font-weight: 400; color: var(--biology); margin: 2.2rem 0 0.8rem; }
+        :root.dark .prose h2 { color: var(--biology-light); }
+        .prose ul { margin: 0 0 1rem 1.4rem; }
+        .prose li { margin-bottom: 0.4rem; }
+
+        /* exhibit */
+        .exhibit { max-width: 1040px; margin: 0 auto 2rem; padding: 0 1rem; }
+        .exhibit-grid { display: grid; grid-template-columns: 1fr; gap: 1.2rem; align-items: start; }
+        @media (min-width: 900px) { .exhibit-grid { grid-template-columns: minmax(0, 520px) 1fr; } }
+
+        .sim-col { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+        #tumbleRunCanvasContainer { display: inline-block; cursor: crosshair; border-radius: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); line-height: 0; overflow: hidden; }
+        canvas { display: block; }
+        .instructions { color: var(--text-muted); font-size: 0.85rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center; }
+
+        .try { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.92rem; line-height: 1.55;
+            background: rgba(45,122,94,0.10); border-left: 3px solid var(--biology); border-radius: 0 8px 8px 0; padding: 0.7rem 1rem; width: 100%; }
+        .try b { color: var(--biology); } :root.dark .try b { color: var(--biology-light); }
+        .try ol { margin: 0.4rem 0 0 1.2rem; } .try li { margin-bottom: 0.25rem; }
+
+        .side-col { display: flex; flex-direction: column; gap: 1rem; }
+        .card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 0.9rem 1rem; }
+        .card-title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 0.6rem; }
+
+        /* scoreboard */
+        .score { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        .racer { border-radius: 10px; padding: 0.7rem 0.8rem; border: 1px solid var(--panel-border); }
+        .racer.blind { border-top: 4px solid var(--blind); } .racer.smart { border-top: 4px solid var(--smart); }
+        .racer-name { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+        .racer-name svg { width: 16px; height: 16px; }
+        .racer-desc { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; margin: 0.25rem 0 0.5rem; }
+        .racer-stat { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+        .racer.blind .racer-stat { color: var(--blind); } .racer.smart .racer-stat { color: var(--smart); }
+        .racer-stat-label { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.2rem; }
+        .racer-sub { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.4rem; }
+
+        /* controls */
+        .slider-container { width: 100%; display: flex; flex-direction: column; gap: 5px; }
+        .slider { width: 100%; height: 6px; border-radius: 3px; outline: none; -webkit-appearance: none; appearance: none; background: var(--text-muted); }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--smart); cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+        .slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--smart); cursor: pointer; border: 2px solid #fff; }
+        .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .value-display { font-size: 0.82rem; text-align: center; font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.7rem; }
+        .btn { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.8rem; font-weight: 700; padding: 0.5rem 0.9rem; border-radius: 6px; cursor: pointer;
+            border: 2px solid var(--text); background: var(--panel); color: var(--text); box-shadow: 3px 3px 0 var(--text); transition: transform .07s, box-shadow .07s; }
+        .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--text); }
+        .btn.on { background: var(--biology); color: #fff; border-color: var(--biology); box-shadow: 3px 3px 0 var(--biology); }
+
+        /* graphs */
+        .graph-title { font-size: 12px; font-weight: 600; color: var(--biology); margin-bottom: 2px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        :root.dark .graph-title { color: var(--biology-light); }
+        .graph-subtitle { font-size: 11px; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin-bottom: 6px; }
+        .graph-canvas { width: 100%; height: auto; border: 1px solid var(--panel-border); border-radius: 6px; }
+        .legend { display: flex; gap: 1.2rem; justify-content: center; font-size: 0.78rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin-top: 0.4rem; color: var(--text-muted); }
+        .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+
+        .math-box { background: rgba(45,122,94,0.08); border-left: 3px solid var(--biology); padding: 1rem 1.5rem; margin: 1.2rem 0; border-radius: 0 8px 8px 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-x: auto; }
+        .math-box .equation { font-size: 1rem; margin: 0.4rem 0; }
+        .math-box .label { font-size: 0.85rem; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin-top: 0.4rem; }
+        .math-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+        .math-table th, .math-table td { padding: 0.5rem 0.8rem; text-align: left; border-bottom: 1px solid var(--panel-border); }
+        .math-table th { font-weight: 600; color: var(--biology); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        :root.dark .math-table th { color: var(--biology-light); }
+        .math-table td:not(:first-child) { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+        .more { max-width: 700px; margin: 0 auto; padding: 0 1.25rem; font-size: 0.9rem; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .more a { color: var(--biology); text-decoration: none; } :root.dark .more a { color: var(--biology-light); }
+        .credit { max-width: 700px; margin: 1.5rem auto 3rem; padding: 1rem 1.25rem 0; font-size: 0.9rem; color: var(--text-muted); font-style: italic; border-top: 1px solid var(--panel-border); }
+        .credit a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--text-muted); }
     </style>
 </head>
 <body>
@@ -566,9 +122,7 @@
             <a href="/index.html">[home]</a> ·
             <a href="/biology.html">[biology]</a> ·
             <a href="/everything.html">[everything]</a> ·
-            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                <span id="themeIcon">&#9790;</span>
-            </button>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><span id="themeIcon">&#9790;</span></button>
         </nav>
     </header>
 
@@ -578,872 +132,317 @@
             <p class="page-subtitle">How bacteria find food without brains</p>
         </div>
 
-        <div class="intro">
-            <p>Bacteria need to eat, and often, that means they need to get somewhere to find food. But they cannot see, they have no brains, and they are actually too small to even tell whether a tasty something is in front of them or behind them. 
-                Instead, they use a trick based on memory: bacteria such as <em>E. coli</em> just keep swimming, and compare the concentration of food <em>now</em> to the concentration that it was a moment ago. 
+        <div class="prose">
+            <p>Bacteria need to eat, and often, that means they need to get somewhere to find food. But they cannot see, they have no brains, and they are actually too small to even tell whether a tasty something is in front of them or behind them.
+                Instead, they use a trick based on memory: bacteria such as <em>E. coli</em> just keep swimming, and compare the concentration of food <em>now</em> to the concentration that it was a moment ago.
                 As Howard Berg put it, they have a nice philosophy of life: if life is getting better, keep going, and if life is getting worse, switch directions.</p>
             <p>The new direction, though, is random, so the result is a "biased random walk." Considering the tiny size of most bacterial cells (a thousand of them could easily fit inside many of your human cells), this strategy still works out well overall.
-                In the simulation below, the <strong>orange triangle</strong> is chemotaxis-blind — it tumbles randomly with no memory of where it has been. The <strong>green oval</strong> uses chemotaxis, and you can adjust how sensitive it is.</p>
+                In the simulation below, the <strong style="color: var(--blind)">orange triangle</strong> has no chemotaxis. It tumbles randomly with no memory of where it has been. The <strong style="color: var(--smart)">green oval</strong> uses chemotaxis, and you can adjust how sensitive it is.</p>
         </div>
 
-        <div class="container">
-            <div class="main-content">
-                <div class="simulation-section">
+        <div class="exhibit">
+            <div class="exhibit-grid">
+                <div class="sim-col">
                     <div id="tumbleRunCanvasContainer"></div>
-                    <div class="instructions">Click the simulation to reset</div>
+                    <div class="instructions">Click the dish to move the food. The brighter the glow, the more food there is.</div>
+                    <div class="try">
+                        <b>Some things to try:</b>
+                        <ol>
+                            <li>Move the food to a far corner and hit "Restart race" so they both start from the same place. See who gets there first.</li>
+                            <li>Turn the green oval's sensitivity down to zero. It should now do about as badly as the triangle.</li>
+                            <li>Turn on "Show paths." The two trails have pretty different shapes.</li>
+                        </ol>
+                    </div>
                 </div>
 
-                <div class="controls-section">
-                    <div class="control-group">
-                        <div class="control-header">
-                            <div class="icon">
-                                <svg viewBox="0 0 24 24" fill="#ff6b6b">
-                                    <polygon points="12,4 20,19 4,19"/>
-                                </svg>
+                <div class="side-col">
+                    <div class="card">
+                        <div class="card-title">Time spent at the food (last 20 seconds)</div>
+                        <div class="score">
+                            <div class="racer blind">
+                                <div class="racer-name"><svg viewBox="0 0 24 24" fill="var(--blind)"><polygon points="12,4 20,19 4,19"/></svg>Orange triangle</div>
+                                <div class="racer-desc">No chemotaxis. Tumbles at random intervals, no memory.</div>
+                                <div class="racer-stat" id="scoreBlind">0%</div>
+                                <div class="racer-stat-label">time at food</div>
                             </div>
-                            <span>Orange Triangle — chemotaxis blind</span>
+                            <div class="racer smart">
+                                <div class="racer-name"><svg viewBox="0 0 24 24" fill="var(--smart)"><ellipse cx="12" cy="12" rx="9" ry="4.5"/></svg>Green oval</div>
+                                <div class="racer-desc">Chemotaxis. Runs longer when things are improving, tumbles sooner when they aren't.</div>
+                                <div class="racer-stat" id="scoreSmart">0%</div>
+                                <div class="racer-stat-label">time at food</div>
+                            </div>
                         </div>
-                        <p class="control-description">No memory of concentration history. Tumbles at random intervals with no bias toward food. This is the baseline: a pure random walk.</p>
+                        <div class="racer-sub">Same swimming speed, same kind of tumbles. The only difference between them is the memory.</div>
                     </div>
 
-                    <div class="control-group">
-                        <div class="control-header">
-                            <div class="icon">
-                                <svg viewBox="0 0 24 24" fill="var(--biology)">
-                                    <ellipse cx="12" cy="12" rx="8" ry="4"/>
-                                </svg>
-                            </div>
-                            <span>Green Oval</span>
-                        </div>
-                        <p class="control-description">How strongly it biases runs toward higher food concentration. Low = random walk; high = runs much longer up-gradient, shorter down-gradient.</p>
+                    <div class="card">
+                        <div class="card-title">Green oval sensitivity</div>
                         <div class="slider-container">
-                            <input type="range" min="0" max="100" value="90" class="slider" id="slider2" aria-label="Green oval sensitivity control">
-                            <div class="slider-labels">
-                                <span>Blind (no bias)</span>
-                                <span>Max sensitivity</span>
-                            </div>
-                            <div class="value-display" id="value2">Very High</div>
+                            <input type="range" min="0" max="100" value="90" class="slider" id="slider2" aria-label="Green oval sensitivity">
+                            <div class="slider-labels"><span>0 &middot; no memory (blind)</span><span>100 &middot; max</span></div>
+                            <div class="value-display" id="value2"></div>
                         </div>
-                        <div class="stats-display">
-                            <div class="stats-label">Avg run duration (green)</div>
-                            <div class="stats-value" id="stats2">0.0s</div>
+                        <div class="btn-row">
+                            <button type="button" class="btn" id="btnPaths">Show paths</button>
+                            <button type="button" class="btn" id="btnReset">&#8635; Restart race</button>
                         </div>
                     </div>
 
-                    <div class="graph-container">
-                        <div class="graph-title">
-                            <span>Tumble fraction · green oval</span>
-                        </div>
-                        <div class="graph-subtitle">0 = always running straight, 1 = always reorienting — lower means better navigation</div>
-                        <canvas id="runLengthGraph" class="graph-canvas"></canvas>
-                    </div>
-
-                    <div class="graph-container">
-                        <div class="graph-title">
-                            <span>Distance to food source · green oval</span>
-                        </div>
-                        <div class="graph-subtitle">% of max possible distance — watch it fall as the bacterium homes in on the attractant</div>
+                    <div class="card">
+                        <div class="graph-title">Distance to the food</div>
+                        <div class="graph-subtitle">% of the dish width. Lower means closer.</div>
                         <canvas id="distanceGraph" class="graph-canvas"></canvas>
+                        <div class="legend"><span><i style="background: var(--blind)"></i>Orange triangle</span><span><i style="background: var(--smart)"></i>Green oval</span></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="math-section">
+        <div class="prose">
             <h2>The Mathematical Model</h2>
-            <p>This version follows the teaching notebook's simple run-and-tumble loop. Bacteria alternate between run and tumble states, and use only one comparison: is concentration improving or worsening at the next step?</p>
-
-            <p>Let <em>s</em> be sensitivity (0 to 1, controlled by the slider). We use a run-time bias factor:</p>
-
+            <p>Both bacteria alternate between two states: running (swimming straight) and tumbling (spinning in place to pick a new random direction). How long each run lasts is random, drawn from an exponential distribution, which is roughly what real cells do.</p>
+            <p>The green oval adds one thing to this. At every step it checks whether the food concentration went up or down compared to the last step. Let <em>s</em> be its sensitivity (0 to 1, from the slider). The countdown to the next tumble gets divided by a bias factor:</p>
             <div class="math-box">
                 <div class="equation">b<sub>up</sub> = 1 + s</div>
                 <div class="equation">b<sub>down</sub> = 1 / (1 + s)</div>
-                <div class="label">if concentration is increasing, use b<sub>up</sub>; otherwise use b<sub>down</sub></div>
+                <div class="label">if concentration is increasing, use b<sub>up</sub>; otherwise use b<sub>down</sub>. The countdown advances by &Delta;t / b, so a larger b means a longer run.</div>
             </div>
-
-            <p>During runs, the countdown to next switch is updated as:</p>
-
-            <div class="math-box">
-                <div class="equation">&Delta;t<sub>switch</sub> = &Delta;t / b</div>
-                <div class="label">larger b means longer runs; smaller b means shorter runs</div>
-            </div>
-
-            <p>So at max sensitivity, favorable motion makes runs about 2x longer and unfavorable motion makes runs about 2x shorter, matching the notebook logic.</p>
-
             <table class="math-table">
-                <tr>
-                    <th>Sensitivity</th>
-                    <th>b<sub>up</sub></th>
-                    <th>b<sub>down</sub></th>
-                    <th>Behavior</th>
-                </tr>
-                <tr>
-                    <td>0% (blind)</td>
-                    <td>1</td>
-                    <td>1</td>
-                    <td>No bias</td>
-                </tr>
-                <tr>
-                    <td>50%</td>
-                    <td>1.5</td>
-                    <td>0.67</td>
-                    <td>Moderate bias</td>
-                </tr>
-                <tr>
-                    <td>100% (max)</td>
-                    <td>2</td>
-                    <td>0.5</td>
-                    <td>Strong bias</td>
-                </tr>
+                <tr><th>Sensitivity</th><th>b<sub>up</sub></th><th>b<sub>down</sub></th><th>Behavior</th></tr>
+                <tr><td>0 (blind)</td><td>1</td><td>1</td><td>No bias</td></tr>
+                <tr><td>50</td><td>1.5</td><td>0.67</td><td>Moderate bias</td></tr>
+                <tr><td>100 (max)</td><td>2</td><td>0.5</td><td>Strong bias</td></tr>
             </table>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: -0.5rem;">Run and tumble durations are still sampled from exponential distributions, as in the notebook.</p>
+            <p>So at max sensitivity, a run in a good direction lasts about four times as long as a run in a bad direction (twice the normal length vs. half of it). That's it. The oval doesn't "know" where the food is, and it still heads off in bad directions all the time. It just spends a bit less time going the wrong way, and over enough runs that's enough.</p>
 
-            <p>The graph below shows the two run-time bias factors versus sensitivity.</p>
-
-            <div class="graph-container" style="max-width: 500px; margin: 1.5rem auto;">
-                <canvas id="theoreticalGraph" class="graph-canvas"></canvas>
-                <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 0.75rem; font-size: 0.85rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                    <span><span style="display: inline-block; width: 20px; height: 3px; background: #e63946; vertical-align: middle; margin-right: 6px;"></span>Worsening</span>
-                    <span><span style="display: inline-block; width: 20px; height: 3px; background: #2d7a5e; vertical-align: middle; margin-right: 6px;"></span>Improving</span>
-                </div>
-            </div>
-
-            <p>Because this model is intentionally simple, it emphasizes the core idea: "if things get better, keep going; if things get worse, reorient sooner."</p>
-
-            <p>This is a simplified model. Real <em>E. coli</em> chemotaxis involves a few more bells and whistles. See <a href="https://www.pnas.org/doi/10.1073/pnas.83.23.8987">Segall, Block, and Berg (1986)</a> and <a href="https://link.springer.com/chapter/10.1007/0-387-22438-6_5">Murray (2006)</a>.</p>
+            <p>This is a simplified model. Real <em>E. coli</em> chemotaxis involves a few more bells and whistles that help it adapt to a wide range of chemical concentration differences.</p>
         </div>
 
+        <div class="more">Other models: <a href="/models-enzyme-kinetics.html">Enzymes</a> &middot; <a href="/models-thermo.html">How a Molecule Decides</a> &middot; <a href="/models-a-helix-game.html">Alpha Helix Architect</a></div>
+        <div class="credit">Inspired by <a href="https://jsomers.net/e-coli-chemotaxis/">James Somers and Edwin Morris</a>.</div>
+    </main>
+
     <script type="module">
-        // ========== HELPERS.JS ==========
         const randomBetween = (min, max) => Math.random() * (max - min) + min;
+        const isDark = () => document.documentElement.classList.contains('dark');
 
-        const generateCanvas = ({ width, height, attachNode }) => {
-            const element = document.createElement("canvas");
-            const context = element.getContext("2d");
-
-            element.style.width = width + "px";
-            element.style.height = height + "px";
-
-            const scale = window.devicePixelRatio;
-            element.width = Math.floor(width * scale);
-            element.height = Math.floor(height * scale);
-            context.scale(scale, scale);
-
-            document.querySelector(attachNode).appendChild(element);
-
-            return [context, element];
-        };
-
-        const isAtBoundary = (point, boundaryTop, boundaryRight, boundaryBottom, boundaryLeft) => {
-            return (
-                point.x >= boundaryRight ||
-                point.x <= boundaryLeft ||
-                point.y >= boundaryBottom ||
-                point.y <= boundaryTop
-            );
-        };
-
-        const isColliding = (pos1, size1, pos2, size2) => {
-            return (
-                pos1.x < pos2.x + size2 &&
-                pos1.x + size1 > pos2.x &&
-                pos1.y < pos2.y + size2 &&
-                size1 + pos1.y > pos2.y
-            );
-        };
-
-        const nextPositionAlongHeading = (position, speed, headingInDeg, deltaTimeMultiplier = 1) => ({
-            x: position.x + deltaTimeMultiplier * (speed * Math.cos(headingInDeg * (Math.PI / 180))),
-            y: position.y + deltaTimeMultiplier * (speed * Math.sin(headingInDeg * (Math.PI / 180))),
-            heading: headingInDeg,
-        });
-
-        // ========== ANIMATION.JS ==========
-        const animate = (drawFunc) => {
-            let startTime = Date.now();
-            let previousTimestamp = false;
-            const getTimeElapsed = () => Date.now() - startTime;
-
-            const drawFuncContainer = (timestamp) => {
-                const deltaTime = previousTimestamp
-                    ? timestamp - previousTimestamp
-                    : performance.now() - timestamp;
-
-                drawFunc(getTimeElapsed);
-                window.requestAnimationFrame(drawFuncContainer);
-                previousTimestamp = timestamp;
-            };
-
-            window.requestAnimationFrame(drawFuncContainer);
-        };
-
-        // ========== SQUIRCLE.JS ==========
-        const make24pxCornerRadiusSquirclePath = (width, height) => `m 0 38.4 \
-c 0 -13.4413 0 -20.1619 2.6158 -25.2958 \
-c 2.301 -4.5159 5.9725 -8.1874 10.4884 -10.4884 \
-c 5.1339 -2.6158 11.8545 -2.6158 25.2958 -2.6158 \
-h ${width - 76.8} \
-c 13.441 0 20.162 0 25.296 2.6158 \
-c 4.516 2.301 8.187 5.9725 10.488 10.4884 \
-c 2.616 5.1339 2.616 11.8545 2.616 25.2958 \
-v ${height - 76.8} \
-c 0 13.4413 0 20.1619 -2.616 25.2958 \
-c -2.301 4.5159 -5.972 8.1874 -10.488 10.4884 \
-c -5.134 2.6158 -11.855 2.6158 -25.296 2.6158 \
-h ${-width + 76.8} \
-c -13.4413 0 -20.1619 0 -25.2958 -2.6158 \
-c -4.5159 -2.301 -8.1874 -5.9725 -10.4884 -10.4884 \
-c -2.6158 -5.1339 -2.6158 -11.8545 -2.6158 -25.2958 \
-v ${-height + 76.8} \
-z`;
-
-        // ========== MAIN SIMULATION ==========
-        const width = Math.min(500, window.innerWidth - 40);
+        // ---------- canvas ----------
+        const width = Math.max(260, Math.min(500, window.innerWidth - 40));
         const height = width;
-        const [CTX, canvasEl] = generateCanvas({
-            width,
-            height,
-            attachNode: "#tumbleRunCanvasContainer",
-        });
+        const container = document.querySelector('#tumbleRunCanvasContainer');
+        const canvasEl = document.createElement('canvas');
+        const CTX = canvasEl.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        canvasEl.style.width = width + 'px'; canvasEl.style.height = height + 'px';
+        canvasEl.width = Math.floor(width * dpr); canvasEl.height = Math.floor(height * dpr);
+        CTX.scale(dpr, dpr);
+        container.appendChild(canvasEl);
 
-        const cornerRadiusPathTumble = make24pxCornerRadiusSquirclePath(width, height);
-        canvasEl.style.clipPath = `path('${cornerRadiusPathTumble}')`;
-
-        const backgroundColor = "#d6e9ff";
-        const speed = 350; // px/s
+        const COLOR_BLIND = '#e07a2f';
+        const smartColor = () => isDark() ? '#2fa89f' : '#00746d';
+        const speed = 350;        // px/s (fast on purpose; a real cell covers ~10 body lengths/s)
         const size = 14;
-        const dtMax = 0.05; // cap large frame gaps to keep dynamics stable
-
-        const createBacterium = (color, trackColor, sensitivity) => ({
-            heading: randomBetween(0, 359),
-            position: { x: randomBetween(0, width - size), y: randomBetween(0, height - size) },
-            isRunning: true,
-            stateTimeLeft: 0.1, // seconds until next switch
-            currentPositionHistory: [],
-            pastPositions: new Array(6).fill([]),
-            color,
-            trackColor,
-            sensitivity,
-            runLengths: [], // seconds
-            runStartTimestamp: performance.now(),
-            maxRunLengthSamples: 20,
-            tumbleTargetHeading: 0,
-            tumbleDuration: 0,
-            tumbleElapsed: 0,
-            tumbleStartHeading: 0,
-            tumbleStateHistory: [],
-            tumbleFractionHistory: [],
-            distanceHistory: []
-        });
-
-        const sensitivity1 = 0; // orange triangle is always chemotaxis-blind
-        let sensitivity2 = 0.9;
-
-        // Bacterium 1 (Triangle)
-        let bacteria1 = {
-            ...createBacterium("#ff6b6b", "#ff6b6b", sensitivity1),
-            tumbleStateHistory: undefined,
-            tumbleFractionHistory: undefined,
-            distanceHistory: undefined
-        };
-
-        // Bacterium 2 (Oval/Stadium)
-        let bacteria2 = {
-            ...createBacterium("#00746d", "#00746d", 0.9)
-        };
-
-        const attractant = [
-            { x: width / 10, y: height / 10, size: width / 2.5 },
-        ];
-
-        const reset = () => {
-            bacteria1 = {
-                ...createBacterium("#ff6b6b", "#ff6b6b", sensitivity1),
-                tumbleStateHistory: undefined,
-                tumbleFractionHistory: undefined,
-                distanceHistory: undefined
-            };
-            bacteria2 = createBacterium("#00746d", "#00746d", sensitivity2);
-        };
-
-        reset();
-
-        // Graph setup with high DPI support
-        const containerPadding = 30;  // 15px padding on each side of .graph-container
-        const graphWidth = width - containerPadding;  // Account for container padding
-        const graphHeight = 120;  // Match original height
-        const scale = window.devicePixelRatio;
-
-        const setupGraphCanvas = (canvas) => {
-            canvas.style.width = graphWidth + 'px';
-            canvas.style.height = graphHeight + 'px';
-            canvas.width = Math.floor(graphWidth * scale);
-            canvas.height = Math.floor(graphHeight * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.scale(scale, scale);
-            return ctx;
-        };
-
-        const runLengthCanvas = document.getElementById('runLengthGraph');
-        const runLengthCtx = setupGraphCanvas(runLengthCanvas);
-        const distanceCanvas = document.getElementById('distanceGraph');
-        const distanceCtx = setupGraphCanvas(distanceCanvas);
-
-        const maxGraphPoints = 300;  // Show last 300 data points
-
-        const drawGraph = (ctx, canvas, data, color, label, minY, maxY) => {
-            const padding = 30;
-            // Use CSS pixel dimensions, not canvas.width/height (which are scaled)
-            const cssWidth = graphWidth;
-            const cssHeight = graphHeight;
-            const gWidth = cssWidth - padding * 2;
-            const gHeight = cssHeight - padding * 2;
-
-            // Clear canvas (use CSS dimensions) - use light gray background like original
-            const isDark = document.documentElement.classList.contains('dark') ||
-                (!document.documentElement.classList.contains('light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            ctx.fillStyle = isDark ? '#1a1614' : '#f7fafc';
-            ctx.fillRect(0, 0, cssWidth, cssHeight);
-
-            // Use fixed Y range
-            const yRange = maxY - minY;
-
-            // Draw grid lines
-            ctx.strokeStyle = isDark ? '#3a3530' : '#e2e8f0';
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= 4; i++) {
-                const y = padding + (gHeight / 4) * i;
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(cssWidth - padding, y);
-                ctx.stroke();
-
-                // Y-axis labels
-                const value = maxY - (yRange / 4) * i;
-                ctx.fillStyle = isDark ? '#9a9288' : '#718096';
-                ctx.font = '10px sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(value.toFixed(1), padding - 5, y + 3);
-            }
-
-            // Draw data line only if we have data
-            if (data.length > 0) {
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-
-                const startIndex = Math.max(0, data.length - maxGraphPoints);
-                const visibleData = data.slice(startIndex);
-
-                visibleData.forEach((value, index) => {
-                    const x = padding + (index / (maxGraphPoints - 1)) * gWidth;
-                    const normalizedValue = Math.max(0, Math.min(1, (value - minY) / yRange));
-                    const y = padding + gHeight - (normalizedValue * gHeight);
-
-                    if (index === 0) {
-                        ctx.moveTo(x, y);
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
-                });
-
-                ctx.stroke();
-            }
-
-            // Draw axes
-            ctx.strokeStyle = isDark ? '#6a6560' : '#4a5568';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(padding, padding);
-            ctx.lineTo(padding, cssHeight - padding);
-            ctx.lineTo(cssWidth - padding, cssHeight - padding);
-            ctx.stroke();
-        };
-
-        const calculateDistance = (pos1, pos2) => {
-            return Math.sqrt(Math.pow(pos2.x - pos1.x, 2) + Math.pow(pos2.y - pos1.y, 2));
-        };
-
-        const drawAttractant = () => {
-            attractant.forEach(({ x, y, size }) => {
-                CTX.save();
-                // Draw radial gradient for concentration
-                const gradient = CTX.createRadialGradient(
-                    x + size / 2,
-                    y + size / 2,
-                    0,
-                    x + size / 2,
-                    y + size / 2,
-                    size / 2
-                );
-                gradient.addColorStop(0, 'rgba(255, 215, 0, 0.6)');    // Gold center
-                gradient.addColorStop(0.3, 'rgba(255, 165, 0, 0.4)');  // Orange
-                gradient.addColorStop(0.6, 'rgba(255, 140, 0, 0.2)');  // Dark orange
-                gradient.addColorStop(1, 'rgba(255, 140, 0, 0)');      // Fade out
-
-                CTX.fillStyle = gradient;
-                CTX.beginPath();
-                CTX.arc(x + size / 2, y + size / 2, size / 2, 0, 2 * Math.PI);
-                CTX.fill();
-                CTX.restore();
-            });
-        };
-
-        const drawTriangle = (bacterium, isOnAttractant) => {
-            CTX.save();
-            CTX.translate(bacterium.position.x, bacterium.position.y);
-            CTX.fillStyle = bacterium.color;
-            CTX.strokeStyle = bacterium.color;
-            CTX.lineWidth = 2;
-
-            CTX.rotate((bacterium.heading + 90) * (Math.PI / 180));
-            CTX.beginPath();
-            CTX.moveTo(0, -size / 2);
-            CTX.lineTo(size / 2, size / 2);
-            CTX.lineTo(-size / 2, size / 2);
-            CTX.closePath();
-            CTX.fill();
-            CTX.restore();
-        };
-
-        const drawOval = (bacterium, isOnAttractant) => {
-            CTX.save();
-            CTX.translate(bacterium.position.x, bacterium.position.y);
-            CTX.fillStyle = bacterium.color;
-            CTX.strokeStyle = bacterium.color;
-            CTX.lineWidth = 2;
-
-            CTX.rotate((bacterium.heading) * (Math.PI / 180));
-
-            // Draw stadium/pill shape (oval)
-            CTX.beginPath();
-            CTX.ellipse(0, 0, size * 0.7, size * 0.35, 0, 0, 2 * Math.PI);
-            CTX.fill();
-            CTX.restore();
-        };
-
-        const drawPositionHistory = (bacterium) => {
-            bacterium.pastPositions.forEach((positionHistory, index) => {
-                CTX.save();
-                CTX.globalAlpha = index * 0.1;
-                CTX.strokeStyle = bacterium.trackColor;
-                CTX.lineWidth = 1.5;
-                CTX.beginPath();
-                positionHistory.forEach(({ x, y }, index) => {
-                    if (index > 0) {
-                        CTX.lineTo(x, y);
-                    } else {
-                        CTX.moveTo(x, y);
-                    }
-                });
-                CTX.stroke();
-                CTX.restore();
-            });
-
-            CTX.save();
-            CTX.globalAlpha = 0.4;
-            CTX.strokeStyle = bacterium.trackColor;
-            CTX.lineWidth = 1.5;
-            CTX.beginPath();
-            bacterium.currentPositionHistory.forEach(({ x, y }, index) => {
-                if (index > 0) {
-                    CTX.lineTo(x, y);
-                } else {
-                    CTX.moveTo(x, y);
-                }
-            });
-            CTX.stroke();
-            CTX.restore();
-        };
-
-        const getNewLocation = (heading, currentSpeed, currentLocation) => {
-            let prospectiveNewLocation = nextPositionAlongHeading(
-                currentLocation,
-                currentSpeed,
-                heading
-            );
-
-            let _positionWasReset = false;
-
-            if (isAtBoundary(prospectiveNewLocation, 0, width, height, 0)) {
-                prospectiveNewLocation = {
-                    x: prospectiveNewLocation.x > width
-                        ? 0
-                        : prospectiveNewLocation.x < 0
-                        ? width
-                        : prospectiveNewLocation.x,
-                    y: prospectiveNewLocation.y > height
-                        ? 0
-                        : prospectiveNewLocation.y < 0
-                        ? height
-                        : prospectiveNewLocation.y,
-                };
-                _positionWasReset = true;
-            }
-
-            return [prospectiveNewLocation, _positionWasReset];
-        };
-
-        const concentrationAt = (x, y) => {
-            const a = attractant[0];
-            const aCenter = { x: a.x + a.size / 2, y: a.y + a.size / 2 };
-            const r = calculateDistance({ x, y }, aCenter);
-            const scale = a.size / 2;
-            return 100 / (1 + r / scale);
-        };
-
-        const expSample = (meanSec) => -Math.log(1 - Math.random()) * meanSec;
+        const dtMax = 0.05;
         const baseRunTimeSec = 0.12;
         const meanTumbleTimeSec = 0.08;
+        const expSample = (mean) => -Math.log(1 - Math.random()) * mean;
 
-        const updateBacterium = (bacterium, dtSec, nowMs) => {
-            const a = attractant[0];
-            const aCenter = { x: a.x + a.size / 2, y: a.y + a.size / 2 };
-            let positionWasReset = false;
+        // ---------- food ----------
+        const food = { x: width * 0.3, y: width * 0.3, radius: width / 5 };
+        const concentrationAt = (x, y) => 100 / (1 + Math.hypot(x - food.x, y - food.y) / food.radius);
+        const atFood = (p) => Math.hypot(p.x - food.x, p.y - food.y) < food.radius;
 
-            if (bacterium.isRunning) {
-                bacterium.heading += randomBetween(-8, 8); // slight drift for visual smoothness
-                const oldConc = concentrationAt(bacterium.position.x, bacterium.position.y);
-                let next;
-                [next, positionWasReset] = getNewLocation(
-                    bacterium.heading,
-                    speed * dtSec,
-                    bacterium.position
-                );
+        // ---------- bacteria ----------
+        // Both racers start at the same spot, on the far side of the dish from the food.
+        const startPoint = () => ({
+            x: Math.max(size, Math.min(width - size, width - food.x)),
+            y: Math.max(size, Math.min(height - size, height - food.y))
+        });
+        const createBacterium = (sensitivity) => ({
+            heading: randomBetween(0, 359),
+            position: startPoint(),
+            isRunning: true, stateTimeLeft: 0.1,
+            trail: [], sensitivity,
+            tumbleTargetHeading: 0, tumbleDuration: 0, tumbleElapsed: 0, tumbleStartHeading: 0,
+            atFoodHistory: [], distanceHistory: []
+        });
+        let sensitivity2 = 0.9;
+        let blind = createBacterium(0);
+        let smart = createBacterium(sensitivity2);
+        let showPaths = false;
+        const reset = () => { blind = createBacterium(0); smart = createBacterium(sensitivity2); };
 
-                const newConc = concentrationAt(next.x, next.y);
-                const improving = !positionWasReset && newConc > oldConc;
-                const biasUp = 1 + bacterium.sensitivity;
-                const biasDown = 1 / (1 + bacterium.sensitivity);
-                const biasFactor = improving ? biasUp : biasDown;
+        const wrap = (p) => ({ x: p.x > width ? 0 : p.x < 0 ? width : p.x, y: p.y > height ? 0 : p.y < 0 ? height : p.y });
 
-                bacterium.position = next;
-                bacterium.stateTimeLeft -= dtSec / biasFactor;
-
-                if (bacterium.stateTimeLeft <= 0) {
-                    const runLengthSec = (nowMs - bacterium.runStartTimestamp) / 1000;
-                    bacterium.runLengths.push(runLengthSec);
-                    if (bacterium.runLengths.length > bacterium.maxRunLengthSamples) {
-                        bacterium.runLengths.shift();
-                    }
-                    bacterium.isRunning = false;
-                    const tumbleDur = expSample(meanTumbleTimeSec);
-                    bacterium.stateTimeLeft = tumbleDur;
-                    bacterium.tumbleDuration = tumbleDur;
-                    bacterium.tumbleElapsed = 0;
-                    bacterium.tumbleStartHeading = bacterium.heading;
-                    bacterium.tumbleTargetHeading = randomBetween(0, 360);
+        const updateBacterium = (b, dtSec) => {
+            let wrapped = false;
+            if (b.isRunning) {
+                b.heading += randomBetween(-8, 8); // slight wobble, as real swimming has
+                const oldConc = concentrationAt(b.position.x, b.position.y);
+                const rad = b.heading * Math.PI / 180;
+                let next = { x: b.position.x + speed * dtSec * Math.cos(rad), y: b.position.y + speed * dtSec * Math.sin(rad) };
+                if (next.x < 0 || next.x > width || next.y < 0 || next.y > height) { next = wrap(next); wrapped = true; }
+                const improving = !wrapped && concentrationAt(next.x, next.y) > oldConc;
+                const bias = improving ? 1 + b.sensitivity : 1 / (1 + b.sensitivity);
+                b.position = next;
+                b.stateTimeLeft -= dtSec / bias;
+                if (b.stateTimeLeft <= 0) {
+                    b.isRunning = false;
+                    b.tumbleDuration = expSample(meanTumbleTimeSec);
+                    b.stateTimeLeft = b.tumbleDuration;
+                    b.tumbleElapsed = 0;
+                    b.tumbleStartHeading = b.heading;
+                    b.tumbleTargetHeading = randomBetween(0, 360);
                 }
             } else {
-                // Tumbling: stay in place, spin toward new heading
-                bacterium.tumbleElapsed += dtSec;
-                const t = Math.min(1, bacterium.tumbleElapsed / bacterium.tumbleDuration);
-                // Shortest-arc interpolation
-                let diff = bacterium.tumbleTargetHeading - bacterium.tumbleStartHeading;
-                if (diff > 180) diff -= 360;
-                if (diff < -180) diff += 360;
-                bacterium.heading = bacterium.tumbleStartHeading + diff * t;
-
-                bacterium.stateTimeLeft -= dtSec;
-                if (bacterium.stateTimeLeft <= 0) {
-                    bacterium.isRunning = true;
-                    bacterium.heading = bacterium.tumbleTargetHeading;
-                    bacterium.stateTimeLeft = expSample(baseRunTimeSec);
-                    bacterium.runStartTimestamp = nowMs;
+                b.tumbleElapsed += dtSec;
+                const t = Math.min(1, b.tumbleElapsed / b.tumbleDuration);
+                let diff = b.tumbleTargetHeading - b.tumbleStartHeading;
+                if (diff > 180) diff -= 360; if (diff < -180) diff += 360;
+                b.heading = b.tumbleStartHeading + diff * t;
+                b.stateTimeLeft -= dtSec;
+                if (b.stateTimeLeft <= 0) {
+                    b.isRunning = true;
+                    b.heading = b.tumbleTargetHeading;
+                    b.stateTimeLeft = expSample(baseRunTimeSec);
                 }
             }
-
-            if (positionWasReset) {
-                if (bacterium.currentPositionHistory.length > 0) {
-                    bacterium.pastPositions.push(bacterium.currentPositionHistory);
-                    if (bacterium.pastPositions.length > 6) bacterium.pastPositions.shift();
-                }
-                bacterium.currentPositionHistory = [];
-            }
-            bacterium.currentPositionHistory.push({...bacterium.position});
-
-            const dist = calculateDistance(bacterium.position, aCenter);
-            return dist < a.size / 2;
+            if (wrapped) b.trail.push(null); // break the drawn line at the edge
+            b.trail.push({ x: b.position.x, y: b.position.y });
+            if (b.trail.length > 600) b.trail.shift();
         };
 
-        canvasEl.addEventListener("click", reset);
-
-        // Slider controls
-        const slider2 = document.getElementById('slider2');
-        const value2 = document.getElementById('value2');
-        const stats2 = document.getElementById('stats2');
-
-        const getSensitivityLabel = (value) => {
-            if (value < 25) return 'Very Low';
-            if (value < 45) return 'Low';
-            if (value < 55) return 'Medium';
-            if (value < 75) return 'High';
-            return 'Very High';
+        // ---------- drawing ----------
+        const drawFood = () => {
+            const g = CTX.createRadialGradient(food.x, food.y, 0, food.x, food.y, food.radius * 1.6);
+            g.addColorStop(0, 'rgba(255, 215, 0, 0.75)');
+            g.addColorStop(0.35, 'rgba(255, 165, 0, 0.4)');
+            g.addColorStop(0.7, 'rgba(255, 140, 0, 0.15)');
+            g.addColorStop(1, 'rgba(255, 140, 0, 0)');
+            CTX.fillStyle = g;
+            CTX.beginPath(); CTX.arc(food.x, food.y, food.radius * 1.6, 0, Math.PI * 2); CTX.fill();
+            CTX.strokeStyle = 'rgba(200, 120, 0, 0.4)'; CTX.setLineDash([4, 4]); CTX.lineWidth = 1;
+            CTX.beginPath(); CTX.arc(food.x, food.y, food.radius, 0, Math.PI * 2); CTX.stroke(); CTX.setLineDash([]);
+            CTX.fillStyle = 'rgba(120, 70, 0, 0.75)'; CTX.font = '11px -apple-system, BlinkMacSystemFont, sans-serif'; CTX.textAlign = 'center';
+            CTX.fillText('food', food.x, food.y + 4);
         };
-        value2.textContent = getSensitivityLabel(slider2.value);
-        sensitivity2 = slider2.value / 100;
-        bacteria2.sensitivity = sensitivity2;
-
-        let lastGraphUpdate = 0;
-        const graphUpdateInterval = 100; // Update graphs every 100ms
-
-        const tumbleWindowSize = 60;  // Rolling window for tumble fraction (about 1 second at 60fps equivalent)
-
-        const updateStats = (currentTime) => {
-            // Update bacteria 2 stats display
-            if (bacteria2.runLengths.length > 0) {
-                const avg2 = bacteria2.runLengths.reduce((a, b) => a + b, 0) / bacteria2.runLengths.length;
-                stats2.textContent = avg2.toFixed(2) + 's';
-            }
-
-            // Update graphs at intervals
-            if (currentTime - lastGraphUpdate > graphUpdateInterval) {
-                // Record current tumble state (true if tumbling, false if running)
-                bacteria2.tumbleStateHistory.push(!bacteria2.isRunning);
-
-                // Keep rolling window
-                if (bacteria2.tumbleStateHistory.length > tumbleWindowSize) {
-                    bacteria2.tumbleStateHistory.shift();
-                }
-
-                // Calculate tumble fraction over the window
-                const tumbleCount = bacteria2.tumbleStateHistory.filter(s => s).length;
-                const tumbleFraction = tumbleCount / bacteria2.tumbleStateHistory.length;
-                bacteria2.tumbleFractionHistory.push(tumbleFraction);
-
-                // Calculate distance to nearest attractant
-                let minDistance = Infinity;
-                attractant.forEach(a => {
-                    const attractantCenter = { x: a.x + a.size / 2, y: a.y + a.size / 2 };
-                    const dist = calculateDistance(bacteria2.position, attractantCenter);
-                    minDistance = Math.min(minDistance, dist);
-                });
-                const maxDistance = Math.sqrt(width * width + height * height);
-                bacteria2.distanceHistory.push(minDistance / maxDistance * 100);
-
-                // Keep only recent data for graphs
-                if (bacteria2.tumbleFractionHistory.length > maxGraphPoints * 2) {
-                    bacteria2.tumbleFractionHistory.shift();
-                }
-                if (bacteria2.distanceHistory.length > maxGraphPoints * 2) {
-                    bacteria2.distanceHistory.shift();
-                }
-
-                // Draw graphs with fixed Y axes
-                const graphColor = getComputedStyle(document.documentElement).getPropertyValue('--biology').trim() || '#2d7a5e';
-                // Tumble fraction graph: 0 to 1 (percentage of time tumbling)
-                drawGraph(runLengthCtx, runLengthCanvas, bacteria2.tumbleFractionHistory, graphColor, 'Tumble Fraction', 0, 1);
-                // Distance graph: 0 to 100% of max canvas dimension
-                drawGraph(distanceCtx, distanceCanvas, bacteria2.distanceHistory, graphColor, 'Distance (%)', 0, 100);
-
-                lastGraphUpdate = currentTime;
-            }
+        const drawTrail = (b, color) => {
+            if (!showPaths) return;
+            CTX.save(); CTX.strokeStyle = color; CTX.lineWidth = 1.5; CTX.globalAlpha = 0.45;
+            CTX.beginPath(); let pen = false;
+            b.trail.forEach(p => { if (!p) { pen = false; return; } if (!pen) { CTX.moveTo(p.x, p.y); pen = true; } else CTX.lineTo(p.x, p.y); });
+            CTX.stroke(); CTX.restore();
+        };
+        const drawTriangle = (b, color) => {
+            CTX.save(); CTX.translate(b.position.x, b.position.y); CTX.rotate((b.heading + 90) * Math.PI / 180);
+            CTX.fillStyle = color; CTX.beginPath();
+            CTX.moveTo(0, -size / 2); CTX.lineTo(size / 2, size / 2); CTX.lineTo(-size / 2, size / 2); CTX.closePath(); CTX.fill();
+            CTX.restore();
+        };
+        const drawOval = (b, color) => {
+            CTX.save(); CTX.translate(b.position.x, b.position.y); CTX.rotate(b.heading * Math.PI / 180);
+            CTX.fillStyle = color; CTX.beginPath(); CTX.ellipse(0, 0, size * 0.7, size * 0.35, 0, 0, Math.PI * 2); CTX.fill();
+            CTX.restore();
         };
 
-        // Animation loop with stats updates
-        let lastStatsUpdate = 0;
-        const statsUpdateInterval = 100;
-        let lastFrameTime = performance.now();
+        // ---------- scoreboard + graph ----------
+        const scoreBlind = document.getElementById('scoreBlind');
+        const scoreSmart = document.getElementById('scoreSmart');
+        const distanceCanvas = document.getElementById('distanceGraph');
+        const gctx = distanceCanvas.getContext('2d');
+        let graphWidth = 440, graphHeight = 130;
+        const sizeGraph = () => {
+            graphWidth = Math.max(240, (distanceCanvas.parentElement.clientWidth || 470) - 32);
+            distanceCanvas.style.width = graphWidth + 'px'; distanceCanvas.style.height = graphHeight + 'px';
+            distanceCanvas.width = Math.floor(graphWidth * dpr); distanceCanvas.height = Math.floor(graphHeight * dpr);
+            gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        sizeGraph();
+        window.addEventListener('resize', sizeGraph);
 
-        animate(() => {
-            const currentTime = Date.now();
-            const nowMs = performance.now();
-            const dtSec = Math.min((nowMs - lastFrameTime) / 1000, dtMax);
-            lastFrameTime = nowMs;
+        const SAMPLE_MS = 100, WINDOW = 200;  // 20 s of history at 10 samples/s
+        let lastScoreUpdate = 0;
+        const pct = (b) => b.atFoodHistory.length ? Math.round(100 * b.atFoodHistory.filter(Boolean).length / b.atFoodHistory.length) : 0;
 
-            if (currentTime - lastStatsUpdate > statsUpdateInterval) {
-                updateStats(currentTime);
-                lastStatsUpdate = currentTime;
-            }
-
-            CTX.fillStyle = backgroundColor;
-            CTX.fillRect(0, 0, width, height);
-
-            drawAttractant();
-
-            // Update and draw bacterium 1 (triangle)
-            const isOnAttractant1 = updateBacterium(bacteria1, dtSec, nowMs);
-            drawPositionHistory(bacteria1);
-            drawTriangle(bacteria1, isOnAttractant1);
-
-            // Update and draw bacterium 2 (oval)
-            const isOnAttractant2 = updateBacterium(bacteria2, dtSec, nowMs);
-            drawPositionHistory(bacteria2);
-            drawOval(bacteria2, isOnAttractant2);
-        });
-
-        slider2.addEventListener('input', (e) => {
-            sensitivity2 = e.target.value / 100;
-            bacteria2.sensitivity = sensitivity2;
-            value2.textContent = getSensitivityLabel(e.target.value);
-        });
-
-        // Draw theoretical tumble probability graph
-        const drawTheoreticalGraph = () => {
-            const canvas = document.getElementById('theoreticalGraph');
-            if (!canvas) return;
-
-            const dpr = window.devicePixelRatio;
-            const cssWidth = 470;
-            const cssHeight = 200;
-
-            canvas.style.width = cssWidth + 'px';
-            canvas.style.height = cssHeight + 'px';
-            canvas.width = Math.floor(cssWidth * dpr);
-            canvas.height = Math.floor(cssHeight * dpr);
-
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-
-            const padding = { left: 55, right: 20, top: 20, bottom: 40 };
-            const gWidth = cssWidth - padding.left - padding.right;
-            const gHeight = cssHeight - padding.top - padding.bottom;
-
-            // Check dark mode
-            const isDark = document.documentElement.classList.contains('dark') ||
-                (!document.documentElement.classList.contains('light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-            // Background
-            ctx.fillStyle = isDark ? '#1a1614' : '#f7fafc';
-            ctx.fillRect(0, 0, cssWidth, cssHeight);
-
-            // Grid lines (linear scale)
-            const yValues = [0.5, 1.0, 1.5, 2.0];
-            ctx.strokeStyle = isDark ? '#3a3530' : '#e2e8f0';
-            ctx.lineWidth = 1;
-
-            const yMin = 0.5;
-            const yMax = 2.0;
-            const yRange = yMax - yMin;
-
-            yValues.forEach(val => {
-                const y = padding.top + gHeight - ((val - yMin) / yRange) * gHeight;
-                ctx.beginPath();
-                ctx.moveTo(padding.left, y);
-                ctx.lineTo(cssWidth - padding.right, y);
-                ctx.stroke();
-
-                // Y-axis labels
-                ctx.fillStyle = isDark ? '#9a9288' : '#718096';
-                ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(val.toString(), padding.left - 8, y + 4);
-            });
-
-            // X-axis labels
-            ctx.textAlign = 'center';
-            for (let s = 0; s <= 1; s += 0.25) {
-                const x = padding.left + s * gWidth;
-                ctx.fillText((s * 100).toFixed(0) + '%', x, cssHeight - padding.bottom + 20);
-            }
-
-            // Axis labels
-            ctx.fillStyle = isDark ? '#9a9288' : '#718096';
-            ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Sensitivity', padding.left + gWidth / 2, cssHeight - 5);
-
-            ctx.save();
-            ctx.translate(15, padding.top + gHeight / 2);
-            ctx.rotate(-Math.PI / 2);
-            ctx.fillText('Run-time bias factor', 0, 0);
-            ctx.restore();
-
-            // Draw axes
-            ctx.strokeStyle = isDark ? '#6a6560' : '#4a5568';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(padding.left, padding.top);
-            ctx.lineTo(padding.left, cssHeight - padding.bottom);
-            ctx.lineTo(cssWidth - padding.right, cssHeight - padding.bottom);
-            ctx.stroke();
-
-            // Calculate and draw curves
-            const numPoints = 100;
-
-            // Worsening curve (red)
-            ctx.strokeStyle = '#e63946';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            for (let i = 0; i <= numPoints; i++) {
-                const s = i / numPoints;
-                const factor = 1 / (1 + s);
-
-                const x = padding.left + s * gWidth;
-                const y = padding.top + gHeight - ((factor - yMin) / yRange) * gHeight;
-
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-
-            // Improving curve (green)
-            ctx.strokeStyle = '#2d7a5e';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            for (let i = 0; i <= numPoints; i++) {
-                const s = i / numPoints;
-                const factor = 1 + s;
-
-                const x = padding.left + s * gWidth;
-                const y = padding.top + gHeight - ((factor - yMin) / yRange) * gHeight;
-
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-
-            // Mark baseline at s=0
-            ctx.fillStyle = isDark ? '#9a9288' : '#718096';
-            ctx.beginPath();
-            const baseY = padding.top + gHeight - ((1 - yMin) / yRange) * gHeight;
-            ctx.arc(padding.left, baseY, 4, 0, 2 * Math.PI);
-            ctx.fill();
+        const drawGraph = () => {
+            const pad = { l: 36, r: 10, t: 10, b: 22 };
+            const w = graphWidth - pad.l - pad.r, h = graphHeight - pad.t - pad.b;
+            const dark = isDark();
+            gctx.fillStyle = dark ? '#1a1614' : '#f7fafc'; gctx.fillRect(0, 0, graphWidth, graphHeight);
+            gctx.strokeStyle = dark ? '#3a3530' : '#e2e8f0'; gctx.lineWidth = 1;
+            gctx.fillStyle = dark ? '#9a9288' : '#718096'; gctx.font = '10px -apple-system, sans-serif'; gctx.textAlign = 'right';
+            [0, 50, 100].forEach(v => { const y = pad.t + h * (1 - v / 100); gctx.beginPath(); gctx.moveTo(pad.l, y); gctx.lineTo(pad.l + w, y); gctx.stroke(); gctx.fillText(v + '%', pad.l - 5, y + 3); });
+            gctx.textAlign = 'center'; gctx.fillText('last 20 seconds → now', pad.l + w / 2, graphHeight - 6);
+            const line = (data, color) => {
+                if (data.length < 2) return;
+                gctx.strokeStyle = color; gctx.lineWidth = 2; gctx.beginPath();
+                data.forEach((v, i) => { const x = pad.l + (i / (WINDOW - 1)) * w, y = pad.t + h * (1 - Math.min(1, v / 100)); i ? gctx.lineTo(x, y) : gctx.moveTo(x, y); });
+                gctx.stroke();
+            };
+            line(blind.distanceHistory, COLOR_BLIND); line(smart.distanceHistory, smartColor());
+            gctx.strokeStyle = dark ? '#6a6560' : '#4a5568'; gctx.lineWidth = 1.5;
+            gctx.beginPath(); gctx.moveTo(pad.l, pad.t); gctx.lineTo(pad.l, pad.t + h); gctx.lineTo(pad.l + w, pad.t + h); gctx.stroke();
         };
 
-        // Draw on load and theme change
-        drawTheoreticalGraph();
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawTheoreticalGraph);
-        // Listen for manual theme toggle
-        window.addEventListener('themeChanged', drawTheoreticalGraph);
+        const sample = (b) => {
+            b.atFoodHistory.push(atFood(b.position)); if (b.atFoodHistory.length > WINDOW) b.atFoodHistory.shift();
+            b.distanceHistory.push(100 * Math.hypot(b.position.x - food.x, b.position.y - food.y) / width); if (b.distanceHistory.length > WINDOW) b.distanceHistory.shift();
+        };
+
+        // ---------- controls ----------
+        const slider2 = document.getElementById('slider2'), value2 = document.getElementById('value2');
+        const describe = (v) => {
+            const s = v / 100;
+            value2.innerHTML = v == 0 ? 'Sensitivity 0 (same as the triangle)'
+                : `Sensitivity ${v}: runs &times;${(1 + s).toFixed(1)} when improving, &times;${(1 / (1 + s)).toFixed(2)} when worsening`;
+        };
+        describe(slider2.value);
+        slider2.addEventListener('input', (e) => { sensitivity2 = e.target.value / 100; smart.sensitivity = sensitivity2; describe(e.target.value); });
+        document.getElementById('btnReset').addEventListener('click', reset);
+        const btnPaths = document.getElementById('btnPaths');
+        btnPaths.addEventListener('click', () => { showPaths = !showPaths; btnPaths.classList.toggle('on', showPaths); btnPaths.textContent = showPaths ? 'Hide paths' : 'Show paths'; });
+        const placeFood = (clientX, clientY) => {
+            const r = canvasEl.getBoundingClientRect();
+            food.x = Math.max(10, Math.min(width - 10, clientX - r.left));
+            food.y = Math.max(10, Math.min(height - 10, clientY - r.top));
+            [blind, smart].forEach(b => { b.atFoodHistory = []; b.distanceHistory = []; });
+        };
+        canvasEl.addEventListener('click', (e) => placeFood(e.clientX, e.clientY));
+        canvasEl.addEventListener('touchstart', (e) => { const t = e.touches[0]; placeFood(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
+        window.addEventListener('themeChanged', drawGraph);
+
+        // ---------- loop ----------
+        // Driven by a timer rather than requestAnimationFrame so it keeps running in
+        // embedded/preview panes where rAF is suspended.
+        let lastFrame = performance.now();
+        const frame = () => {
+            const now = performance.now();
+            const dtSec = Math.min((now - lastFrame) / 1000, dtMax); lastFrame = now;
+            updateBacterium(blind, dtSec); updateBacterium(smart, dtSec);
+            if (now - lastScoreUpdate > SAMPLE_MS) {
+                lastScoreUpdate = now; sample(blind); sample(smart);
+                scoreBlind.textContent = pct(blind) + '%'; scoreSmart.textContent = pct(smart) + '%';
+                drawGraph();
+            }
+            CTX.fillStyle = isDark() ? '#1c2a36' : '#d6e9ff'; CTX.fillRect(0, 0, width, height);
+            drawFood();
+            const sc = smartColor();
+            drawTrail(blind, COLOR_BLIND); drawTrail(smart, sc);
+            drawTriangle(blind, COLOR_BLIND); drawOval(smart, sc);
+        };
+        setInterval(frame, 33);
     </script>
-
-    <div class="credit">
-        Inspired by <a href="https://jsomers.net/e-coli-chemotaxis/">James Somers and Edwin Morris</a>.
-    </div>
-    </main>
 
     <script>
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
         const html = document.documentElement;
-
         const savedTheme = localStorage.getItem('theme');
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-        if (savedTheme === 'dark') {
-            html.classList.add('dark');
-            themeIcon.textContent = '\u2600';
-        } else if (savedTheme === 'light') {
-            html.classList.add('light');
-            themeIcon.textContent = '\u263E';
-        } else if (systemPrefersDark) {
-            themeIcon.textContent = '\u2600';
-        }
-
+        if (savedTheme === 'dark') { html.classList.add('dark'); themeIcon.textContent = '☀'; }
+        else if (savedTheme === 'light') { html.classList.add('light'); themeIcon.textContent = '☾'; }
         themeToggle.addEventListener('click', () => {
-            if (html.classList.contains('dark')) {
-                html.classList.remove('dark');
-                html.classList.add('light');
-                localStorage.setItem('theme', 'light');
-                themeIcon.textContent = '\u263E';
-            } else {
-                html.classList.remove('light');
-                html.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-                themeIcon.textContent = '\u2600';
-            }
-            // Notify graphs to redraw with new theme
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); html.classList.add('light'); localStorage.setItem('theme', 'light'); themeIcon.textContent = '☾'; }
+            else { html.classList.remove('light'); html.classList.add('dark'); localStorage.setItem('theme', 'dark'); themeIcon.textContent = '☀'; }
             window.dispatchEvent(new Event('themeChanged'));
         });
     </script>

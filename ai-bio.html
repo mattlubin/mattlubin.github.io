@@ -147,11 +147,6 @@
       background: linear-gradient(90deg, rgba(93, 125, 94, 0.12) 0%, transparent 100%);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .link-card:hover {
-        background: linear-gradient(90deg, rgba(93, 125, 94, 0.12) 0%, transparent 100%);
-      }
-    }
 
     .link-card-title {
       font-size: 1.1rem;
@@ -164,16 +159,36 @@
       color: var(--bio-ai-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .link-card-title {
-        color: var(--bio-ai-light);
-      }
-    }
 
     .link-card-description {
       font-size: 0.9rem;
       color: var(--text-muted);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .briefing-card {
+      padding: 1.5rem;
+      border: 1px solid var(--bio-ai);
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(77, 106, 78, 0.1), transparent);
+    }
+
+    .briefing-card:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 4px;
+    }
+
+    .briefing-card-label {
+      display: block;
+      margin-bottom: 0.6rem;
+      color: var(--text-muted);
+      font: 600 0.75rem -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .briefing-card .link-card-title {
+      font-size: 1.3rem;
     }
 
     @media (max-width: 768px) {
@@ -209,18 +224,45 @@
       <p class="page-subtitle">Exploring the intersection of artificial intelligence and biology</p>
     </div>
     <div class="content">
-      <p> My intro to this topic can be found here:</p>
+      <p>AI has the power to totally transform the way we do biology and usher in a new era of improvements for human health. But it also has the potential to enable catastrophic misuse, particularly by actors who wish to cause widespread harm. Or, it might not be much of a problem at all.
+        We're working on figuring that out, and I'm glad that I got to help with some of that work through the <a href="https://centerforhealthsecurity.org/">Johns Hopkins Center for Health Security.</a></p>
+      
+      <p>For about a year, I've been keeping track of developments in this field through a Substack newsletter:</p>
+      <a href="https://mattsbiodefense.substack.com/" class="link-card">
+        <div class="link-card-title">"Bio-Security Stack"</div>
+        <div class="link-card-description">Landing page for the Substack newsletter.</div>
+      </a>
+
+      <p>Here are two research products that I worked on over the summer of 2026; one quantitative assessment of how well major LLMs do on a biology exam, and the other is a briefing of the state of the field of what we know about LLMs and biological risk.</p>
+
+      <a href="lubin-LAB-bench.pdf" class="link-card briefing-card" type="application/pdf">
+        <div class="link-card-title">Independent Evalutation of Public LAB-Bench and Its Biosecurity Implications</div>
+        <div class="link-card-description">What we can learn about biosecurity by giving the LLMs a biology exam.</div>
+      </a>
+
+      <a href="briefing-on-LLM-biodesign-risk.pdf" class="link-card briefing-card" type="application/pdf">
+        <div class="link-card-title">LLMs and Biodesign Risk</div>
+        <div class="link-card-description">Briefing on AI and biological design risk</div>
+      </a>
+
+      <p>Some of the other things I've written on Substack:</p>
 
       <a href="https://mattsbiodefense.substack.com/p/bioterrorism-and-ai-part-1" class="link-card">
         <div class="link-card-title">Bioterrorism and AI, Part 1</div>
-        <div class="link-card-description">Exploring the intersection of artificial intelligence and biological risks.</div>
+        <div class="link-card-description">My (incomplete) intro to the topic.</div>
       </a>
-
-      <p>AI has the power to totally transform the way we do biology and usher in a new era of improvements for human health. But it also has the potential to enable catastrophic misuse, particularly by actors who may with to cause widespread harm. Or, it might be a problem. 
-        We're working on figuring that out.</p>
-      <p>For the most recent scholarship on AI and biosecurity risk, see <a href="https://cdn.governance.ai/Dual-Use_AI_Capabilities_and_the_Risk_of_Bioterrorism.pdf">Luca Righetti's report at GovAI</a> on dual-use AI capabilities and bioterrorism risk.</p>
+      <a href="https://mattsbiodefense.substack.com/p/giving-the-ai-models-a-biology-exam" class="link-card">
+        <div class="link-card-title">Giving the AI Models a Biology Exam</div>
+        <div class="link-card-description">A more informal version of my LAB-bench replication paper.</div>
+      </a>
+      <a href="https://mattsbiodefense.substack.com/p/on-the-huggingface-incident" class="link-card">
+        <div class="link-card-title">On the HuggingFace "Incident"</div>
+        <div class="link-card-description">What that episode does and doesn't tell us about risks from biology models.</div>
+      </a>
     </div>
   </main>
+
+  <p>I have many, more ideas of things that should be done in this space; get in touch if you'd like to help make them real.</p>
 
   <script>
     const themeToggle = document.getElementById('themeToggle');

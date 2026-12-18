@@ -170,11 +170,6 @@
       color: var(--biology-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .section-title {
-        color: var(--biology-light);
-      }
-    }
 
     .section-intro {
       font-size: 1rem;
@@ -213,11 +208,6 @@
       background: linear-gradient(90deg, rgba(61, 154, 120, 0.12) 0%, transparent 100%);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .link-card:hover {
-        background: linear-gradient(90deg, rgba(61, 154, 120, 0.12) 0%, transparent 100%);
-      }
-    }
 
     .link-card-title {
       font-size: 1.1rem;
@@ -230,11 +220,6 @@
       color: var(--biology-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .link-card-title {
-        color: var(--biology-light);
-      }
-    }
 
     .link-card-description {
       font-size: 0.9rem;
@@ -302,14 +287,6 @@
       color: #c4926e;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .rec-item.rec-author {
-        border-left-color: #c4926e;
-      }
-      :root:not(.light) .rec-item.rec-author .rec-item-type {
-        color: #c4926e;
-      }
-    }
 
     /* Book styling - bold spine-like appearance */
     .rec-item.rec-book {
@@ -336,11 +313,6 @@
       color: var(--biology-light);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .rec-item.rec-book .rec-item-type {
-        color: var(--biology-light);
-      }
-    }
 
     /* Magazine styling - centered with badge label */
     .rec-item.rec-magazine {
@@ -374,12 +346,6 @@
       background: rgba(61, 154, 120, 0.2);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .rec-item.rec-magazine .rec-item-type {
-        color: #3d9a78;
-        background: rgba(61, 154, 120, 0.2);
-      }
-    }
 
     /* YouTube styling - red accent, play button feel */
     .rec-item.rec-youtube {
@@ -415,14 +381,6 @@
       color: #ff4444;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root:not(.light) .rec-item.rec-youtube::before {
-        color: #ff4444;
-      }
-      :root:not(.light) .rec-item.rec-youtube .rec-item-type {
-        color: #ff4444;
-      }
-    }
 
     /* Category groups for recommendations */
     .rec-category {
@@ -499,8 +457,8 @@
 
     <div class="content">
       <div class="intro">
-        <p>My <a href="https://www.belinlab.org/people#:~:text=carnegiescience%20dot%20edu-,Matt%20Lubin,-%2C%20B.S.%20%2D%20Graduate">actual day job</a> involves figuring out how germs (ok, "bacteria") that live inside soybean plants manage to swim through the soil. Personally, I think this is <a href="https://jsomers.net/e-coli-chemotaxis/">incredibly fascinating</a> and really important work! But let's be honest, the only people who care about this are other microbiologists/biophysicists.</p>
-        <p>But I do care very much about getting science to the people, about understanding the interactions between science and society, and generally just think the natural world is crazy awesome.</p>
+        <p>My <a href="https://www.belinlab.org/">PhD work</a> involved figuring out how germs (ok, "bacteria") that live inside soybean plants manage to swim through the soil. Personally, I think this is <a href="https://jsomers.net/e-coli-chemotaxis/">incredibly fascinating</a> and really important work! But let's be honest, the only people who care about this are other microbiologists/biophysicists.</p>
+        <p>But I do care very much about getting science to the people, about understanding the interactions between science and society, and generally just think the natural world is crazy awesome. Even though I've moved on from PhD studies, I hope to always be exploring how life works and sharing those explorations with others.</p>
       </div>
 
       <!-- Public Health -->
@@ -515,6 +473,10 @@
             <div class="link-card-title">The Lives We Can Save</div>
             <div class="link-card-description">Explore ten public health measures that have transformed human survival, with a visual impact breakdown and a cost-effectiveness calculator covering vaccines, oral rehydration therapy, antiretroviral treatment, clean water, and more.</div>
           </a>
+          <a href="https://www.jhscipolgroup.org/blog-1/leaving-who" class="link-card">
+            <div class="link-card-title">What America Loses by Leaving the World Health Organization</div>
+            <div class="link-card-description">On what the US actually loses by withdrawing from the WHO. Mostly, it's disease surveillance. <em>JHU Science Policy &amp; Diplomacy Group blog, 2025.</em></div>
+          </a>
         </div>
       </section>
 
@@ -528,16 +490,12 @@
         <div class="link-list">
           <a href="https://press.asimov.com/articles/xenopus" class="link-card">
             <div class="link-card-title"><strong>Asimov Press: </strong>A Brief History of Xenopus as a Model Organism</div>
-            <div class="link-card-description">Of all life on Earth, there are only about a dozen "model organisms" that dominate biological study. One of them, the African clawed frog, or Xenopus, has a rather colorful history. <em>Asimov Press, 2026.</em></div>
+            <div class="link-card-description">Of all life on Earth, there are only about a dozen "model organisms" that dominate biological study. One of them, the African clawed frog, or Xenopus, has a rather colorful history. <em>Asimov Press, 2026; also a chapter in the Asimov Press book </em>Making the Modern Laboratory.</div>
           </a>
-          <a href="#" class="link-card">
-            <div class="link-card-title"><strong>Coming soon: </strong>Looking at Macromolecules</div>
-            <div class="link-card-description">In the past few decades, scientists have developed brilliant tricks to find where specific DNA, RNA, and proteins can be found in a cell. But finding specific lipids and other biomolecules is still a challenge.</div>
-          </a>
-          <a href="#" class="link-card">
-            <div class="link-card-title"><strong>Coming hopefully someday: </strong>Rhizosphere Engineering</div>
-            <div class="link-card-description">Without industrial production of ammonium, there would not be nearly enough food to feed everyone alive. But bacteria have a better way, and maybe we can copy them.</div>
-          </a>
+          <div class="link-card" style="opacity: 0.75; cursor: default;">
+            <div class="link-card-title"><strong>Still unwritten: </strong>Looking at Macromolecules, and Rhizosphere Engineering</div>
+            <div class="link-card-description">In the past few decades, scientists have developed brilliant tricks to find where specific DNA, RNA, and proteins can be found in a cell. But finding specific lipids and other biomolecules is still a challenge. Also: without industrial production of ammonium, there would not be nearly enough food to feed everyone alive. But bacteria have a better way, and maybe we can copy them. I'll get to these eventually.</div>
+          </div>
         </div>
       </section>
 
@@ -548,19 +506,19 @@
           <h2 class="section-title">Interactive Models</h2>
         </div>
         <p class="section-intro">Bret Victor asks people to <a href="https://vimeo.com/64895205">stop drawing dead fish</a>. Applied to biology, <a href="https://jsomers.net/i-should-have-loved-biology/">James Somers complains </a>how we teach it all wrong; with lots of facts and names instead of as dynamic technologies of mind-blowing capabilities.
-          Thanks to the marvels of generative AI, we can do a lot better than teaching biology with dead fish; we can even do better than showing videos of <em>swimming</em> fish. I made a few simple examples to show what science education could look like in the era of LLMs. Until then, every science teacher should be using <a href="https://netlogoweb.org/">NetLogo</a>.</p>
+          Thanks to the marvels of generative AI, we can do a lot better than teaching biology with dead fish; we can even do better than showing videos of <em>swimming</em> fish. I made a few simple examples to show what science education could look like in the era of LLMs. I've tried to make them understandable to a high school senior, more or less. Until then, every science teacher should be using <a href="https://netlogoweb.org/">NetLogo</a>.</p>
         <div class="link-list">
-          <a href="/models-thermo.html" class="link-card">
-            <div class="link-card-title">The Partition Function</div>
-            <div class="link-card-description">How statistical mechanics determines probabilities. Watch ligands bind to receptors and see the Boltzmann distribution in action.</div>
+          <a href="/models-chemotaxis.html" class="link-card">
+            <div class="link-card-title">Chemotaxis</div>
+            <div class="link-card-description">How bacteria navigate chemical gradients using a biased random walk. A bacterium with chemotaxis races one without it to a food source that you can move around.</div>
           </a>
           <a href="/models-enzyme-kinetics.html" class="link-card">
             <div class="link-card-title">Michaelis-Menten Enzyme Kinetics</div>
-            <div class="link-card-description">See how enzyme concentration, substrate concentration, and catalytic parameters shape reaction rates in the classic model of enzyme kinetics.</div>
+            <div class="link-card-description">See how substrate concentration, V<sub>max</sub>, and K<sub>m</sub> shape reaction rates in the classic model of enzyme kinetics, and what inhibitors (i.e., most drugs) do to it.</div>
           </a>
-          <a href="/models-chemotaxis.html" class="link-card">
-            <div class="link-card-title">Chemotaxis</div>
-            <div class="link-card-description">How bacteria navigate chemical gradients using a biased random walk. Compare random vs. chemotactic behavior in real time.</div>
+          <a href="/models-thermo.html" class="link-card">
+            <div class="link-card-title">Predictible Chaos</div>
+            <div class="link-card-description">The equation at the heart of statistical themodynamics, which underlies all biological reactions. In simplified and advanced versions.</div>
           </a>
           <a href="/models-a-helix-game.html" class="link-card">
             <div class="link-card-title">Alpha Helix Architect</div>

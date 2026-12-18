@@ -87,9 +87,6 @@
         .intro p { margin-bottom: 1rem; }
         .intro em { color: var(--accent-green); font-style: italic; }
         :root.dark .intro em { color: #3d9a78; }
-        @media (prefers-color-scheme: dark) {
-            :root:not(.light) .intro em { color: #3d9a78; }
-        }
         
         /* Game Container */
         #game-container { 
@@ -143,8 +140,27 @@
         button#fold-btn { background: linear-gradient(135deg, #2d7a5e 0%, #3d9a78 100%); font-size: 1.1em; padding: 12px 30px; } /* Biology Green */
         button#reset-btn { background: #6b6762; }
         
-        #log { font-family: 'Courier New', monospace; font-size: 0.9em; color: var(--text-muted); margin-top:10px; height: 100px; overflow-y: auto; border: 1px solid rgba(0,0,0,0.1); padding: 10px; background: rgba(0,0,0,0.02); }
+        #log { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.85em; color: var(--text-muted); margin-top:10px; height: 110px; overflow-y: auto; border: 1px solid rgba(128,128,128,0.25); padding: 10px; background: rgba(128,128,128,0.06); border-radius: 4px; }
+        #log .warn { color: #c0392b; } #log .good { color: var(--accent-green); font-weight: 600; } :root.dark #log .good { color: #3d9a78; }
 
+        .eyebrow { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent-green); font-weight: 600; margin-bottom: 0.8rem; }
+        :root.dark .eyebrow { color: #3d9a78; }
+        .intro h2 { font-size: 1.4rem; font-weight: 400; color: var(--accent-green); margin: 2rem 0 0.8rem; }
+        :root.dark .intro h2 { color: #3d9a78; }
+        .intro ul, .intro ol { margin: 0 0 1rem 1.4rem; } .intro li { margin-bottom: 0.4rem; }
+        .intro a { color: var(--accent-green); text-decoration: none; border-bottom: 1px solid var(--accent-green); } :root.dark .intro a { color: #3d9a78; border-bottom-color: #3d9a78; }
+        .howto { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.92rem; line-height: 1.55;
+            background: rgba(45,122,94,0.10); border-left: 3px solid var(--accent-green); border-radius: 0 8px 8px 0; padding: 0.7rem 1rem; margin-bottom: 1.2rem; }
+        .howto b { color: var(--accent-green); } :root.dark .howto b { color: #3d9a78; }
+        .howto ol { margin: 0.4rem 0 0 1.2rem; } .howto li { margin-bottom: 0.25rem; }
+        .rules { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 0.5rem 0 1rem; }
+        .rules th, .rules td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid rgba(128,128,128,0.25); vertical-align: top; }
+        .rules th { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 600; color: var(--accent-green); } :root.dark .rules th { color: #3d9a78; }
+        .sw { display: inline-block; width: 26px; height: 4px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+        .more { max-width: 700px; margin: 1rem auto 3rem; padding: 0 2rem; font-size: 0.9rem; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .more a { color: var(--accent-green); text-decoration: none; } :root.dark .more a { color: #3d9a78; }
+        .credit { max-width: 700px; margin: 0 auto; padding: 1rem 2rem 0; font-size: 0.9rem; color: var(--text-muted); font-style: italic; border-top: 1px solid rgba(128,128,128,0.25); }
+        .credit a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--text-muted); }
     </style>
 </head>
 <body>
@@ -169,8 +185,12 @@
         <div class="intro">
             <p>The alpha helix is one of the most common structural motifs in proteins. It forms when the backbone of a polypeptide chain coils into a right-handed spiral, stabilized by hydrogen bonds between the C=O group of residue <em>i</em> and the N-H group of residue <em>i+4</em>.</p>
             <p>In this game, you select amino acids to build a polypeptide chain, then fold it to see how stable your helix is. Some residues stabilize the helix (like alanine), while others can break it (like proline, which lacks an amide hydrogen) or destabilize it through charge repulsion.</p>
+            <div class="howto">
+                <b>How to play:</b> click the amino acid buttons to add them to the chain (up to 18), then hit FOLD HELIX. The dashed lines in the 3D view are the hydrogen bonds; green is good, red is bad, and a missing line means no bond at all. The score is the fraction of possible bonds that held (a glycine bond only counts half, and a salt bridge counts a bit extra, so you can go over 100%). You can drag the 3D view to rotate it, and the log underneath tells you why each bond failed.
+                <br><br><b>Some challenges:</b> get 100% with ten or more residues. Then do it again using at least two charged residues. Then build an 18-residue chain that scores 0%.
+            </div>
         </div>
-    
+
     <div id="game-container">
         <div class="legend">
             <span style="color:#4a5f8d">● Positive</span> 
@@ -209,8 +229,26 @@
         </div>
 
         <canvas id="helixCanvas" width="800" height="400"></canvas>
-        <div id="log" style="font-family: monospace; font-size: 0.9em; color: #444; margin-top:10px; height: 100px; overflow-y: auto; border: 1px solid #ddd; padding: 5px;"></div>
+        <div id="log">Ready to build. Add at least 5 amino acids, then fold.</div>
     </div>
+
+        <div class="intro">
+            <h2>The rules</h2>
+            <p>The game checks every pair of residues that are four apart (1 and 5, 2 and 6, etc.), since those are the pairs that hydrogen-bond in a real alpha helix. Each pair gets one of the following:</p>
+            <table class="rules">
+                <tr><th>Bond</th><th>Rule</th><th>Why</th></tr>
+                <tr><td><span class="sw" style="background:#00c853"></span>Green</td><td>Normal hydrogen bond. Stable.</td><td>The default. Alanine, leucine, and most other residues are fine in a helix.</td></tr>
+                <tr><td><span class="sw" style="background:#00e5ff"></span>Cyan</td><td>Opposite charges four apart. Stable, plus a bonus.</td><td>A positive and a negative side chain spaced <em>i</em>, <em>i</em>+4 end up next to each other on the helix and form a salt bridge, which adds stability.</td></tr>
+                <tr><td><span class="sw" style="background:#ff1744"></span>Red</td><td>Same charge four apart. Bond fails.</td><td>Like charges next to each other repel. (Real proteins can sometimes get away with this; the game is stricter than nature.)</td></tr>
+                <tr><td><span class="sw" style="background:#ffea00"></span>Yellow</td><td>Glycine in the pair. Bond holds but is weakened, so it counts half.</td><td>Glycine has no side chain, so its backbone is very flexible. Holding it in a helix costs entropy.</td></tr>
+                <tr><td>(none)</td><td>Proline at the far end of the pair. No bond possible.</td><td>Proline's side chain loops back onto its own backbone nitrogen, so there's no N&ndash;H to donate. It also kinks the backbone. Proline is usually where a helix ends.</td></tr>
+            </table>
+            <p>Residues with at least one intact bond get drawn as part of the helix; residues with none get drawn as a straight, unwound stretch. A proline in the middle gives you two short helices with a kink in between, which is what you see in real proteins too.</p>
+
+            <p>The game leaves out a lot: the residues at either end of a helix matter, as does the solvent, the temperature, and whether the hydrophobic residues line up on one side so they can pack against the rest of the protein. Biochemists have measured a "helix propensity" for every amino acid; alanine is at the top and glycine and proline at the bottom, which is roughly what the game is based on. See <a href="https://doi.org/10.1016/S0006-3495(98)77529-0">Pace &amp; Scholtz (1998)</a>.</p>
+        </div>
+
+        <div class="more">Other models: <a href="/models-chemotaxis.html">Chemotaxis</a> &middot; <a href="/models-enzyme-kinetics.html">Enzymes</a> &middot; <a href="/models-thermo.html">How a Molecule Decides</a></div>
 
 <script>
     const MAX_LENGTH = 18;
@@ -244,6 +282,17 @@
         lastMouseY = e.offsetY;
         drawScene();
     });
+    // Touch rotation for phones/tablets
+    canvas.addEventListener('touchstart', e => {
+        const t = e.touches[0]; isDragging = true; lastMouseX = t.clientX; lastMouseY = t.clientY; e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+        const t = e.touches[0];
+        rotY += (t.clientX - lastMouseX) * 0.01; rotX += (t.clientY - lastMouseY) * 0.01;
+        lastMouseX = t.clientX; lastMouseY = t.clientY; drawScene(); e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchend', () => isDragging = false);
 
     // Amino Acid Properties
     const aaProps = {
@@ -286,20 +335,22 @@
 
     function resetGame() {
         sequence = [];
+        sceneObjects = [];
         updateUI();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        logDiv.innerHTML = "Ready to build...";
+        logDiv.innerHTML = "Ready to build. Add at least 5 amino acids, then fold.";
         document.getElementById('score').innerText = "Stability Score: 0%";
     }
 
-    function log(msg) {
-        logDiv.innerHTML += `<div>> ${msg}</div>`;
+    function log(msg, cls) {
+        logDiv.innerHTML += `<div class="${cls || ''}">&gt; ${msg}</div>`;
         logDiv.scrollTop = logDiv.scrollHeight;
     }
 
     function foldHelix() {
         if (sequence.length < 5) {
-            alert("Chain too short to fold! Add at least 5 amino acids.");
+            logDiv.innerHTML = "";
+            log(`Chain too short to fold. The first hydrogen bond is between residues 1 and 5, so you need at least 5 amino acids (you have ${sequence.length}).`, 'warn');
             return;
         }
 
@@ -308,6 +359,8 @@
 
         let stableBonds = 0;
         let totalPossibleBonds = 0;
+        let points = 0;
+        let weakBonds = 0;
         sceneObjects = []; // Clear 3D scene
 
         // --- ALPHA HELIX LOGIC ---
@@ -317,10 +370,11 @@
 
         for (let i = 0; i < sequence.length - 4; i++) {
             totalPossibleBonds++;
-            const aa1 = sequence[i];     // C=O donor
-            const aa2 = sequence[i + 4]; // N-H acceptor
+            const aa1 = sequence[i];     // C=O, the hydrogen bond acceptor
+            const aa2 = sequence[i + 4]; // N-H, the hydrogen bond donor
 
             let isBondStable = true;
+            let strength = 1; // what this bond is worth in the score
             let color = "#00ff00"; // Green = stable H-bond
             let reason = "";
 
@@ -333,6 +387,7 @@
             // 2. Glycine destabilizes (too flexible, entropic penalty)
             else if (aa1.code === 'G' || aa2.code === 'G') {
                 color = "#ffff00"; // Yellow = weakened
+                strength = 0.5;
                 reason = "Glycine flexibility weakens";
             }
             // 3. Same charge = electrostatic repulsion
@@ -344,11 +399,14 @@
             // 4. Opposite charges = salt bridge (extra stabilization)
             else if (aa1.charge !== 0 && aa2.charge !== 0 && aa1.charge !== aa2.charge) {
                 color = "#00ffff"; // Cyan = salt bridge
+                strength = 1.25;
                 reason = "Salt bridge stabilization!";
             }
 
             if (isBondStable) {
                 stableBonds++;
+                points += strength;
+                if (strength < 1) weakBonds++;
                 for (let k = i; k <= i + 4; k++) residueStability[k]++;
             }
 
@@ -360,10 +418,12 @@
         const helixRadius = 35;
         const anglePerResidue = 1.74; // ~100 degrees
 
-        const totalWidth = sequence.length * spacing;
-        const offsetX = -totalWidth / 2;
+        const kinkAngle = 26 * Math.PI / 180; // typical bend at a proline in the middle of a helix
 
-        let currentX = offsetX;
+        // The helix winds around an axis (a); u and v point outward from it. The canvas has y pointing
+        // down and z pointing at the viewer, so the angle has to decrease for the coil to be right-handed.
+        let a = [1, 0, 0], u = [0, 1, 0], v = [0, 0, 1];
+        let center = [0, 0, 0];
         let angle = 0;
         let currentRadius = 0;
 
@@ -372,25 +432,38 @@
             const targetRadius = isHelical ? helixRadius : 5;
             currentRadius = currentRadius * 0.6 + targetRadius * 0.4;
 
-            const y = currentRadius * Math.cos(angle);
-            const z = currentRadius * Math.sin(angle);
+            const dir = [0, 1, 2].map(k => Math.cos(angle) * u[k] + Math.sin(angle) * v[k]);
+            sequence[i].dir3D = dir;
+            sequence[i].pos3D = {
+                x: center[0] + currentRadius * dir[0],
+                y: center[1] + currentRadius * dir[1],
+                z: center[2] + currentRadius * dir[2]
+            };
 
-            sequence[i].pos3D = { x: currentX, y, z };
-
-            addSphere(currentX, y, z, 10, getColor(sequence[i].type), sequence[i].code);
-
-            if (i > 0) {
-                const prev = sequence[i - 1].pos3D;
-                addLine(prev.x, prev.y, prev.z, currentX, y, z, "#e5e7eb", 6);
+            // A proline past the first turn has lost its bond, and the helix bends away from its side
+            if (sequence[i].code === 'P' && i >= 4 && isHelical) {
+                const axis = cross(dir, a);
+                [a, u, v] = [a, u, v].map(w => rotateAbout(w, axis, kinkAngle));
             }
 
-            const dirY = Math.cos(angle);
-            const dirZ = Math.sin(angle);
-            generateSideChain3D(currentX, y, z, dirY, dirZ, sequence[i]);
-
-            currentX += spacing;
-            angle += anglePerResidue;
+            center = center.map((c, k) => c + spacing * a[k]);
+            angle -= anglePerResidue;
         }
+
+        // Center the chain in the view
+        const mid = { x: 0, y: 0, z: 0 };
+        sequence.forEach(aa => { for (const k in mid) mid[k] += aa.pos3D[k] / sequence.length; });
+        sequence.forEach(aa => { for (const k in mid) aa.pos3D[k] -= mid[k]; });
+
+        sequence.forEach((aa, i) => {
+            const p = aa.pos3D;
+            addSphere(p.x, p.y, p.z, 10, getColor(aa.type), aa.code);
+            if (i > 0) {
+                const prev = sequence[i - 1].pos3D;
+                addLine(prev.x, prev.y, prev.z, p.x, p.y, p.z, "#e5e7eb", 6);
+            }
+            generateSideChain3D(p.x, p.y, p.z, ...aa.dir3D, aa);
+        });
 
         // Draw Hydrogen Bonds
         bondInfo.forEach(bond => {
@@ -405,20 +478,37 @@
                 );
             }
 
-            if (bond.reason) log(`Pos ${bond.i + 1}-${bond.i + 5}: ${bond.reason}`);
+            const a = sequence[bond.i].code, b = sequence[bond.i + 4].code;
+            if (bond.reason) log(`Residues ${bond.i + 1} (${a}) and ${bond.i + 5} (${b}): ${bond.reason}`, bond.color === '#ff0000' || bond.color === 'transparent' ? 'warn' : '');
         });
 
-        const score = totalPossibleBonds > 0 ? Math.round((stableBonds / totalPossibleBonds) * 100) : 0;
+        const score = totalPossibleBonds > 0 ? Math.round((points / totalPossibleBonds) * 100) : 0;
+        const allHeld = stableBonds === totalPossibleBonds && weakBonds === 0;
         document.getElementById('score').innerText = `Stability Score: ${score}%`;
+        log(`${stableBonds} of ${totalPossibleBonds} hydrogen bonds held.`);
 
-        if (score === 100 && sequence.length >= 10) {
-            log("PERFECT HELIX!");
+        if (allHeld && sequence.length >= 10) {
+            log("PERFECT HELIX!", 'good');
+        } else if (allHeld) {
+            log("All bonds held. Try it with 10 or more residues.", 'good');
+        } else if (score === 0) {
+            log("No bonds held. This is not a helix.", 'warn');
         }
 
         drawScene();
     }
 
     // --- 3D Helper Functions ---
+
+    const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+
+    // Rodrigues' formula; axis must be a unit vector
+    function rotateAbout(w, axis, theta) {
+        const c = Math.cos(theta), s = Math.sin(theta);
+        const dot = w[0] * axis[0] + w[1] * axis[1] + w[2] * axis[2];
+        const cr = cross(axis, w);
+        return [0, 1, 2].map(k => w[k] * c + cr[k] * s + axis[k] * dot * (1 - c));
+    }
 
     function addSphere(x, y, z, r, color, text) {
         sceneObjects.push({ type: 'sphere', x, y, z, r, color, text });
@@ -432,21 +522,28 @@
         sceneObjects.push({ type: 'poly', points, color, fill });
     }
 
-    function generateSideChain3D(bx, by, bz, dy, dz, aa) {
+    function generateSideChain3D(bx, by, bz, dx, dy, dz, aa) {
+        if (aa.code === 'G') return; // Glycine has no side chain
+
         const scale = 1.5; // Scale up side chains
+
+        if (aa.code === 'P') { // Proline: the ring closes back onto its own backbone
+            const at = (out, along) => ({ x: bx + dx * out + along, y: by + dy * out, z: bz + dz * out });
+            addPolygon([at(0, 0), at(16, -12), at(34, -7), at(34, 7), at(16, 12)], "#9ca3af", true);
+            return;
+        }
+
         // Start position (C-beta)
-        const s1x = bx; 
+        const s1x = bx + (dx * 20 * scale);
         const s1y = by + (dy * 20 * scale);
         const s1z = bz + (dz * 20 * scale);
 
         // Draw stem
         addLine(bx, by, bz, s1x, s1y, s1z, "#94a3b8", 3);
 
-        if (aa.code === 'G') return; // Glycine has no side chain
-
         // Helper for extending points
         const extend = (dist) => ({
-            x: s1x,
+            x: s1x + (dx * dist * scale),
             y: s1y + (dy * dist * scale),
             z: s1z + (dz * dist * scale)
         });
@@ -468,22 +565,12 @@
             // Connect stem to hexagon
             addLine(s1x, s1y, s1z, points[0].x, points[0].y, points[0].z, "#94a3b8", 3);
         }
-        else if (aa.code === 'P') { // Proline (Pentagon back to backbone)
-            const p2 = extend(10);
-            const points = [
-                {x: bx, y: by, z: bz}, // Backbone
-                {x: bx+5, y: by+10, z: bz},
-                {x: s1x, y: s1y, z: s1z},
-                {x: bx-5, y: by+10, z: bz}
-            ];
-            addPolygon(points, "#9ca3af", false);
-        }
         else if (aa.code === 'L') { // Leucine (Fork)
             const mid = extend(15);
             addLine(s1x, s1y, s1z, mid.x, mid.y, mid.z, "#94a3b8", 3);
             // Fork
-            addLine(mid.x, mid.y, mid.z, mid.x - 10, mid.y + (dy*10), mid.z + (dz*10), "#94a3b8", 3);
-            addLine(mid.x, mid.y, mid.z, mid.x + 10, mid.y + (dy*10), mid.z + (dz*10), "#94a3b8", 3);
+            addLine(mid.x, mid.y, mid.z, mid.x - 10 + (dx*10), mid.y + (dy*10), mid.z + (dz*10), "#94a3b8", 3);
+            addLine(mid.x, mid.y, mid.z, mid.x + 10 + (dx*10), mid.y + (dy*10), mid.z + (dz*10), "#94a3b8", 3);
         }
         else if (['K', 'R'].includes(aa.code)) { // Long Positive
             const end = extend(40);
